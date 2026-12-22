@@ -13,7 +13,7 @@ from minigit.repository import Session
 
 _ARG_COUNTS = {
     "init": (1,), "branch": (1,), "switch": (1,), "commit": (1,),
-    "log": (0, 1), "path": (2,), "ancestors": (1,), "search": (1,),
+    "log": (0, 1), "path": (2,), "ancestors": (1,), "search": (1, 2),
     "exit": (0,), "quit": (0,),
 }
 
@@ -24,6 +24,21 @@ def _option_value(argument: str, name: str) -> str:
     if option.casefold() != name or not separator or not value.strip():
         raise MiniGitError(INVALID_ARGS)
     return value
+
+
+def _parse_search(args: list[str]) -> tuple[str, list[str]]:
+    """인자 개수와 공백 검사 후 SEARCH의 옵션·키워드를 구분한다."""
+    if len(args) == 2:
+        if args[0] != "--":
+            raise MiniGitError(INVALID_ARGS)
+        return "search_keyword", [args[1]]
+
+    argument = args[0]
+    if argument.startswith("--"):
+        return "search_author", [_option_value(argument, "--author")]
+    if argument.partition("=")[0].casefold() == "-author":
+        raise MiniGitError(INVALID_ARGS)
+    return "search_keyword", args
 
 
 def _parse(line: str) -> tuple[str, list[str]] | None:
@@ -50,9 +65,7 @@ def _parse(line: str) -> tuple[str, list[str]] | None:
             raise MiniGitError(INVALID_ARGS)
         args = [value]
     elif command == "search":
-        if args[0].startswith("-"):
-            return "search_author", [_option_value(args[0], "--author")]
-        return "search_keyword", args
+        return _parse_search(args)
     return command, args
 
 

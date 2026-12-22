@@ -192,6 +192,12 @@ class TestEndToEnd(unittest.TestCase):
         self.assertEqual(repl.command(f"PATH missing {root}"), ["Unknown commit: missing"])
         self.assertEqual(repl.command("ANCESTORS missing"), ["Unknown commit: missing"])
 
+        hyphen_message = "Use --force -fix"
+        hyphen_hash = self._commit_hash(repl.command(f'COMMIT "{hyphen_message}"'), "main", hyphen_message)
+        hyphen_item = f"- {hyphen_hash}: {hyphen_message}"
+        self.assertEqual(repl.command("SEARCH -fix"), ["Found 1 commit:", hyphen_item])
+        self.assertEqual(repl.command("SEARCH -- --force"), ["Found 1 commit:", hyphen_item])
+
         # 잘못된 UTF-8 바이트도 surrogateescape로 읽어 표시하고 이후 명령을 처리한다.
         escaped = r"bad \udcff"
         bad_hash = self._commit_hash(repl.command(b'COMMIT "bad \xff"'), "main", escaped)

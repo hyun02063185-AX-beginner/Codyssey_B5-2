@@ -107,7 +107,7 @@ class TestCli(unittest.TestCase):
             "LOG --sort-by=date --sort-by=author", "LOG --author=Alice",
             "SEARCH --author=", "SEARCH --author", "SEARCH -author=x",
             "SEARCH --author=Alice --author=Bob", "SEARCH --sort-by=date",
-            'SEARCH --author="  "', 'SEARCH "-term"', "SEARCH -", 'LOG " "',
+            'SEARCH --author="  "', 'LOG " "',
             'BRANCH ""', 'SWITCH " "', "exit now", '""', "quit now",
         ]
         valid = ["LOG", "LOG --SORT-BY=DATE", "SEARCH --author=Alice", "COMMIT -message"]
@@ -115,6 +115,51 @@ class TestCli(unittest.TestCase):
         self.assertEqual(output, ["Invalid args"] * len(invalid) + ["Not initialized"] * len(valid) + [
             "Initialized repository.", "Current branch: main", "Current user: -Alice",
             "[main 0000000] -message",
+        ])
+
+    def test_d21_search_hyphen_keywords(self):
+        """T-CLI-04: D-21의 하이픈 키워드, 옵션 오타, 구분자 및 검사 순서를 검증한다."""
+        invalid = [
+            "SEARCH", "SEARCH --", "SEARCH --auther=x", "SEARCH --force",
+            "SEARCH -author", "SEARCH -AUTHOR=Alice", "SEARCH -author=",
+            "SEARCH --author=", 'SEARCH --AUTHOR="  "',
+            "SEARCH -fix login", "SEARCH --author=Alice login", "SEARCH login --",
+            "SEARCH -- --force extra", "SEARCH one two three", 'SEARCH ""', 'SEARCH "  "',
+            'SEARCH -- ""', 'SEARCH -- " \t "', 'SEARCH "" login',
+        ]
+        queries = [
+            "SEARCH -fix", "SEARCH -", "SEARCH -1", 'SEARCH "-fix login"',
+            "SEARCH -- --force", "SEARCH -- --author=Alice", "SEARCH --AUTHOR=Alice",
+            "SEARCH -- -author=x", "SEARCH -- -author", "SEARCH -- login",
+            "SEARCH -- --", "SEARCH -- --auther=x", 'SEARCH -- "-fix login"',
+            "SEARCH -missing", "SEARCH -authors",
+        ]
+        output = self._run(invalid + queries + [
+            "INIT Alice", 'COMMIT "Fix -fix login"', 'COMMIT "Add -1 -"', 'COMMIT "Use --force"',
+            "INIT Bob", 'COMMIT "Add --author=Alice"', 'COMMIT "Record -author=x"',
+            'COMMIT "Record -author"', 'COMMIT "Literal --auther=x --"',
+        ] + invalid + queries + ["exit"])
+        self.assertEqual(output, ["Invalid args"] * len(invalid) + ["Not initialized"] * len(queries) + [
+            "Initialized repository.", "Current branch: main", "Current user: Alice",
+            "[main 0000000] Fix -fix login", "[main 0000001] Add -1 -", "[main 0000002] Use --force",
+            "Reinitialized existing repository.", "Current branch: main", "Current user: Bob",
+            "[main 0000003] Add --author=Alice", "[main 0000004] Record -author=x",
+            "[main 0000005] Record -author", "[main 0000006] Literal --auther=x --",
+        ] + ["Invalid args"] * len(invalid) + [
+            "Found 1 commit:", "- 0000000: Fix -fix login",
+            "Found 1 commit:", "- 0000001: Add -1 -",
+            "Found 1 commit:", "- 0000001: Add -1 -",
+            "Found 1 commit:", "- 0000000: Fix -fix login",
+            "Found 1 commit:", "- 0000002: Use --force",
+            "Found 1 commit:", "- 0000003: Add --author=Alice",
+            "Found 3 commits:", "- 0000000: Fix -fix login", "- 0000001: Add -1 -", "- 0000002: Use --force",
+            "Found 1 commit:", "- 0000004: Record -author=x",
+            "Found 1 commit:", "- 0000005: Record -author",
+            "Found 1 commit:", "- 0000000: Fix -fix login",
+            "Found 1 commit:", "- 0000006: Literal --auther=x --",
+            "Found 1 commit:", "- 0000006: Literal --auther=x --",
+            "Found 1 commit:", "- 0000000: Fix -fix login",
+            "No commits found.", "No commits found.",
         ])
 
     def test_d21_author_value_passthrough(self):
