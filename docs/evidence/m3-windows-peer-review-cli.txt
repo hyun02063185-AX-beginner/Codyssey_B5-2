@@ -1,0 +1,366 @@
+B5-2 M3 동료평가 시연 절차 실행 기록
+실행: 2026-12-23 00:31 · Windows 10.0.26300 · Python 3.14.6
+실행자: AI 에이전트(Claude). 학습자 본인의 실습이나 실제 동료평가 기록이 아니다.
+방법: docs/peer-review.md의 mini-git 입력(STEP 1~7, 추가 입력, STEP 9)을 순서대로 읽어 실제 python main.py 자식 프로세스에 전달하고, 출력 전체를 문서의 예상 출력과 비교했다.
+      hash는 커밋 출력에서 받은 값을 이후 입력에 사용했다. 커밋 사이에는 1초 이상 간격을 두었다. 입력은 UTF-8 파이프로 전달했다.
+결과: 전체 절차 3회 반복, 세션 6개, 명령 105개, 불일치 0개
+1회차 별명: C1=6d04926, C2=d3d9de1, C3=5274ae1, C4=d5d3dfb, C5=d9afe32
+2회차 별명: C1=ce97cf2, C2=cf179dd, C3=881c819, C4=78454a5, C5=aef4acc
+3회차 별명: C1=5f0d64e, C2=c6c0622, C3=6b8498e, C4=2c3377f, C5=d2e2f4c
+
+=== 1회차 · 세션 main: python main.py ===
+mini-git> log
+Not initialized
+mini-git> init Alice
+Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> commit "Add login page"
+[main 6d04926] Add login page
+mini-git> branch feature
+Created branch: feature
+mini-git> commit "Fix login error"
+[main d3d9de1] Fix login error
+mini-git> commit "Update login text"
+[main 5274ae1] Update login text
+mini-git> switch feature
+Switched to branch: feature
+mini-git> init Bob
+Reinitialized existing repository.
+Current branch: feature
+Current user: Bob
+mini-git> commit "Add search page"
+[feature d5d3dfb] Add search page
+mini-git> init Alice
+Reinitialized existing repository.
+Current branch: feature
+Current user: Alice
+mini-git> commit "Test search result"
+[feature d9afe32] Test search result
+mini-git> log
+commit 6d04926 (Alice, 2026-12-23 00:31:06) [main]
+Add login page
+commit d3d9de1 (Alice, 2026-12-23 00:31:08) [main]
+Fix login error
+commit d5d3dfb (Bob, 2026-12-23 00:31:10) [feature]
+Add search page
+commit 5274ae1 (Alice, 2026-12-23 00:31:09) [main]
+Update login text
+commit d9afe32 (Alice, 2026-12-23 00:31:11) [feature]
+Test search result
+mini-git> log --sort-by=date
+commit 6d04926 (Alice, 2026-12-23 00:31:06)
+Add login page
+commit d3d9de1 (Alice, 2026-12-23 00:31:08)
+Fix login error
+commit 5274ae1 (Alice, 2026-12-23 00:31:09)
+Update login text
+commit d5d3dfb (Bob, 2026-12-23 00:31:10)
+Add search page
+commit d9afe32 (Alice, 2026-12-23 00:31:11)
+Test search result
+mini-git> log --sort-by=author
+commit 6d04926 (Alice, 2026-12-23 00:31:06)
+Add login page
+commit d3d9de1 (Alice, 2026-12-23 00:31:08)
+Fix login error
+commit 5274ae1 (Alice, 2026-12-23 00:31:09)
+Update login text
+commit d9afe32 (Alice, 2026-12-23 00:31:11)
+Test search result
+commit d5d3dfb (Bob, 2026-12-23 00:31:10)
+Add search page
+mini-git> path 5274ae1 d9afe32
+Path: 5274ae1 -> d3d9de1 -> 6d04926 -> d5d3dfb -> d9afe32
+mini-git> ancestors d9afe32
+Ancestors of d9afe32 (2):
+- d5d3dfb: Add search page
+- 6d04926: Add login page
+mini-git> ancestors 6d04926
+No ancestors
+mini-git> SEARCH LOGIN
+Found 3 commits:
+- 6d04926: Add login page
+- d3d9de1: Fix login error
+- 5274ae1: Update login text
+mini-git> search "login page"
+Found 1 commit:
+- 6d04926: Add login page
+mini-git> search log
+No commits found.
+mini-git> search --author=bob
+Found 1 commit:
+- d5d3dfb: Add search page
+mini-git> commit Add login
+Invalid args
+mini-git> commit "Add login
+Invalid args
+mini-git> switch unknown
+Unknown branch: unknown
+mini-git> ancestors 1234
+Unknown commit: 1234
+mini-git> log --sort-by=name
+Invalid args
+mini-git> merge main
+Unknown command: merge
+mini-git> search --author=bob
+Found 1 commit:
+- d5d3dfb: Add search page
+mini-git> path d3d9de1 d5d3dfb
+Path: d3d9de1 -> 6d04926 -> d5d3dfb
+mini-git> ancestors 5274ae1
+Ancestors of 5274ae1 (2):
+- d3d9de1: Fix login error
+- 6d04926: Add login page
+mini-git> search search
+Found 2 commits:
+- d5d3dfb: Add search page
+- d9afe32: Test search result
+mini-git> search --author=Ali
+No commits found.
+mini-git> quit
+[종료 코드 0]
+
+=== 1회차 · 세션 restart: python main.py ===
+mini-git> log
+Not initialized
+mini-git> quit
+[종료 코드 0]
+
+=== 2회차 · 세션 main: python main.py ===
+mini-git> log
+Not initialized
+mini-git> init Alice
+Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> commit "Add login page"
+[main ce97cf2] Add login page
+mini-git> branch feature
+Created branch: feature
+mini-git> commit "Fix login error"
+[main cf179dd] Fix login error
+mini-git> commit "Update login text"
+[main 881c819] Update login text
+mini-git> switch feature
+Switched to branch: feature
+mini-git> init Bob
+Reinitialized existing repository.
+Current branch: feature
+Current user: Bob
+mini-git> commit "Add search page"
+[feature 78454a5] Add search page
+mini-git> init Alice
+Reinitialized existing repository.
+Current branch: feature
+Current user: Alice
+mini-git> commit "Test search result"
+[feature aef4acc] Test search result
+mini-git> log
+commit ce97cf2 (Alice, 2026-12-23 00:31:14) [main]
+Add login page
+commit cf179dd (Alice, 2026-12-23 00:31:15) [main]
+Fix login error
+commit 78454a5 (Bob, 2026-12-23 00:31:17) [feature]
+Add search page
+commit 881c819 (Alice, 2026-12-23 00:31:16) [main]
+Update login text
+commit aef4acc (Alice, 2026-12-23 00:31:18) [feature]
+Test search result
+mini-git> log --sort-by=date
+commit ce97cf2 (Alice, 2026-12-23 00:31:14)
+Add login page
+commit cf179dd (Alice, 2026-12-23 00:31:15)
+Fix login error
+commit 881c819 (Alice, 2026-12-23 00:31:16)
+Update login text
+commit 78454a5 (Bob, 2026-12-23 00:31:17)
+Add search page
+commit aef4acc (Alice, 2026-12-23 00:31:18)
+Test search result
+mini-git> log --sort-by=author
+commit ce97cf2 (Alice, 2026-12-23 00:31:14)
+Add login page
+commit cf179dd (Alice, 2026-12-23 00:31:15)
+Fix login error
+commit 881c819 (Alice, 2026-12-23 00:31:16)
+Update login text
+commit aef4acc (Alice, 2026-12-23 00:31:18)
+Test search result
+commit 78454a5 (Bob, 2026-12-23 00:31:17)
+Add search page
+mini-git> path 881c819 aef4acc
+Path: 881c819 -> cf179dd -> ce97cf2 -> 78454a5 -> aef4acc
+mini-git> ancestors aef4acc
+Ancestors of aef4acc (2):
+- 78454a5: Add search page
+- ce97cf2: Add login page
+mini-git> ancestors ce97cf2
+No ancestors
+mini-git> SEARCH LOGIN
+Found 3 commits:
+- ce97cf2: Add login page
+- cf179dd: Fix login error
+- 881c819: Update login text
+mini-git> search "login page"
+Found 1 commit:
+- ce97cf2: Add login page
+mini-git> search log
+No commits found.
+mini-git> search --author=bob
+Found 1 commit:
+- 78454a5: Add search page
+mini-git> commit Add login
+Invalid args
+mini-git> commit "Add login
+Invalid args
+mini-git> switch unknown
+Unknown branch: unknown
+mini-git> ancestors 1234
+Unknown commit: 1234
+mini-git> log --sort-by=name
+Invalid args
+mini-git> merge main
+Unknown command: merge
+mini-git> search --author=bob
+Found 1 commit:
+- 78454a5: Add search page
+mini-git> path cf179dd 78454a5
+Path: cf179dd -> ce97cf2 -> 78454a5
+mini-git> ancestors 881c819
+Ancestors of 881c819 (2):
+- cf179dd: Fix login error
+- ce97cf2: Add login page
+mini-git> search search
+Found 2 commits:
+- 78454a5: Add search page
+- aef4acc: Test search result
+mini-git> search --author=Ali
+No commits found.
+mini-git> quit
+[종료 코드 0]
+
+=== 2회차 · 세션 restart: python main.py ===
+mini-git> log
+Not initialized
+mini-git> quit
+[종료 코드 0]
+
+=== 3회차 · 세션 main: python main.py ===
+mini-git> log
+Not initialized
+mini-git> init Alice
+Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> commit "Add login page"
+[main 5f0d64e] Add login page
+mini-git> branch feature
+Created branch: feature
+mini-git> commit "Fix login error"
+[main c6c0622] Fix login error
+mini-git> commit "Update login text"
+[main 6b8498e] Update login text
+mini-git> switch feature
+Switched to branch: feature
+mini-git> init Bob
+Reinitialized existing repository.
+Current branch: feature
+Current user: Bob
+mini-git> commit "Add search page"
+[feature 2c3377f] Add search page
+mini-git> init Alice
+Reinitialized existing repository.
+Current branch: feature
+Current user: Alice
+mini-git> commit "Test search result"
+[feature d2e2f4c] Test search result
+mini-git> log
+commit 5f0d64e (Alice, 2026-12-23 00:31:22) [main]
+Add login page
+commit c6c0622 (Alice, 2026-12-23 00:31:23) [main]
+Fix login error
+commit 2c3377f (Bob, 2026-12-23 00:31:25) [feature]
+Add search page
+commit 6b8498e (Alice, 2026-12-23 00:31:24) [main]
+Update login text
+commit d2e2f4c (Alice, 2026-12-23 00:31:26) [feature]
+Test search result
+mini-git> log --sort-by=date
+commit 5f0d64e (Alice, 2026-12-23 00:31:22)
+Add login page
+commit c6c0622 (Alice, 2026-12-23 00:31:23)
+Fix login error
+commit 6b8498e (Alice, 2026-12-23 00:31:24)
+Update login text
+commit 2c3377f (Bob, 2026-12-23 00:31:25)
+Add search page
+commit d2e2f4c (Alice, 2026-12-23 00:31:26)
+Test search result
+mini-git> log --sort-by=author
+commit 5f0d64e (Alice, 2026-12-23 00:31:22)
+Add login page
+commit c6c0622 (Alice, 2026-12-23 00:31:23)
+Fix login error
+commit 6b8498e (Alice, 2026-12-23 00:31:24)
+Update login text
+commit d2e2f4c (Alice, 2026-12-23 00:31:26)
+Test search result
+commit 2c3377f (Bob, 2026-12-23 00:31:25)
+Add search page
+mini-git> path 6b8498e d2e2f4c
+Path: 6b8498e -> c6c0622 -> 5f0d64e -> 2c3377f -> d2e2f4c
+mini-git> ancestors d2e2f4c
+Ancestors of d2e2f4c (2):
+- 2c3377f: Add search page
+- 5f0d64e: Add login page
+mini-git> ancestors 5f0d64e
+No ancestors
+mini-git> SEARCH LOGIN
+Found 3 commits:
+- 5f0d64e: Add login page
+- c6c0622: Fix login error
+- 6b8498e: Update login text
+mini-git> search "login page"
+Found 1 commit:
+- 5f0d64e: Add login page
+mini-git> search log
+No commits found.
+mini-git> search --author=bob
+Found 1 commit:
+- 2c3377f: Add search page
+mini-git> commit Add login
+Invalid args
+mini-git> commit "Add login
+Invalid args
+mini-git> switch unknown
+Unknown branch: unknown
+mini-git> ancestors 1234
+Unknown commit: 1234
+mini-git> log --sort-by=name
+Invalid args
+mini-git> merge main
+Unknown command: merge
+mini-git> search --author=bob
+Found 1 commit:
+- 2c3377f: Add search page
+mini-git> path c6c0622 2c3377f
+Path: c6c0622 -> 5f0d64e -> 2c3377f
+mini-git> ancestors 6b8498e
+Ancestors of 6b8498e (2):
+- c6c0622: Fix login error
+- 5f0d64e: Add login page
+mini-git> search search
+Found 2 commits:
+- 2c3377f: Add search page
+- d2e2f4c: Test search result
+mini-git> search --author=Ali
+No commits found.
+mini-git> quit
+[종료 코드 0]
+
+=== 3회차 · 세션 restart: python main.py ===
+mini-git> log
+Not initialized
+mini-git> quit
+[종료 코드 0]
