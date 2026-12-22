@@ -10,12 +10,12 @@
 
 | 항목 | 상태 |
 | --- | --- |
-| 단계 | **M1 필수 기능 마감, Owner 최종 승인 대기** (`feat/m1-core`, main 미병합) |
+| 단계 | **M2 학습자료 작성 완료, Owner 검토 대기**. M1 필수 기능은 main 병합 완료(PR #1, `bddc64b`) |
 | 필수 기능 | 모두 구현. 시험 90개 통과(Windows 3.14, Linux 3.13·3.14) |
 | FEATURE_GATE | **PARTIAL** — 필수 36개 중 35개 PASS, Python 3.10 실제 실행만 미검증 |
-| 원격 상태 | M1.4(`e83dce7`)까지 push 완료. 이후 커밋은 `git status -sb`로 확인 |
+| 학습 | 자료 작성 완료, **학습자 본인의 실습은 미진행** |
 | 기타 미검증 | 공식 플랫폼 원문 직접 대조 |
-| 보너스 과제 | 범위 외 (별도 승인) |
+| 보너스 과제 | 미구현, 범위 외 (별도 승인) |
 | 상세 기록 | [RESUME.md](docs/mission/RESUME.md) |
 
 ## 실행
@@ -92,6 +92,9 @@ Found 1 commit:
 
 | 문서 | 내용 |
 | --- | --- |
+| [docs/learning-guide.md](docs/learning-guide.md) | 학습 가이드 0~7강: 자료구조·알고리즘의 원리와 변화 과정 |
+| [docs/hands-on-guide.md](docs/hands-on-guide.md) | 직접 실습 가이드: 입력·예상 출력·관찰할 내용 |
+| [docs/mission/evidence.md](docs/mission/evidence.md) | 실제 실행 증거 색인 |
 | [AGENTS.md](AGENTS.md) | 에이전트 작업 진입 규칙 |
 | [docs/mission/START.md](docs/mission/START.md) | 미션 시작 정보·제약·START_GATE |
 | [docs/mission/RESUME.md](docs/mission/RESUME.md) | 최근 상태·다음 작업(환경 독립 재개) |
