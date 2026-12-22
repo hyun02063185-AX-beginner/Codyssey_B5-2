@@ -11,7 +11,7 @@
 | 항목 | 상태 |
 | --- | --- |
 | 단계 | **M1.3 — Repository 구현·모듈 통합** (`feat/m1-core`) |
-| 기능 구현 | M1.1 알고리즘, M1.2 모델·Hash·역색인 완료. M1.3 Repository 진행, CLI·`main.py`는 M1.4 |
+| 기능 구현 | M1.1 알고리즘, M1.2 모델·Hash·역색인 ·M1.3 Repository 완료. CLI·`main.py`는 M1.4 |
 | 보너스 과제 | 범위 외 (필수 기능 완료 후 별도 승인) |
 | START_GATE | PASS (2026-12-22) — 근거는 [START.md](docs/mission/START.md) |
 
