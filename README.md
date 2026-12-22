@@ -10,10 +10,10 @@
 
 | 항목 | 상태 |
 | --- | --- |
-| 단계 | **M0 — 초기 구성·설계 완료, GPT 검토·Owner 승인 대기** |
-| 기능 구현 | 미착수 (M1에서 시작) |
+| 단계 | **M1.1 — 핵심 알고리즘 구현·검증** (`feat/m1-core`) |
+| 기능 구현 | M1.1: `minigit/algorithms/` 순수 함수. Repository·CLI는 M1.2~M1.4 |
 | 보너스 과제 | 범위 외 (필수 기능 완료 후 별도 승인) |
-| START_GATE | PARTIAL — 근거는 [START.md](docs/mission/START.md) |
+| START_GATE | PASS (2026-12-22) — 근거는 [START.md](docs/mission/START.md) |
 
 ## 목표 기능 (필수)
 

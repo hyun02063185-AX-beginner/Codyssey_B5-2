@@ -43,28 +43,30 @@
 
 ## 현재 단계·Owner 결정
 
-- 단계: **M0 — 초기 구성 및 설계**
+- 단계: **M0 완료(2026-12-22 Owner 승인) → M1.1 핵심 알고리즘 진행 중** (`feat/m1-core`)
 - M0 범위: 초기 문서, 요구사항 대응표, 모듈 설계, 테스트 계획, START_GATE 판정, 최초 로컬 커밋
 - M0 범위 제외: 기능 구현, 보너스 과제, 미션 스토리 제작, 원격 push
-- 다음 단계 조건: GPT 독립 검토 + Owner 승인 → M1 착수
-- Owner 결정 대기 항목: [DESIGN.md §6](../design/DESIGN.md#6-owner-결정-대기-항목)
+- M0 → M1 전환: GPT 검토 사항 반영 + Owner 승인(2026-12-22 M1.1 작업 지시)
+- Owner 결정: 2026-12-22 D-02·D-08·D-12·D-13·D-18 권고안 승인 — [DESIGN.md §6](../design/DESIGN.md#6-owner-결정-항목)
 
 ## 이어서 읽을 문서
 
 [RESUME.md](RESUME.md) → [REQUIREMENTS.md](REQUIREMENTS.md) → [DESIGN.md](../design/DESIGN.md) → [TEST_PLAN.md](../design/TEST_PLAN.md)
 
-## START_GATE: PARTIAL
+## START_GATE: PASS (2026-12-22)
+
+M0 시점 판정은 PARTIAL이었다. 아래 PASS 전환 조건(GPT 검토 반영 + Owner 설계 결정 승인)이 M1.1 작업 지시로 충족되어 PASS로 갱신한다. 공식 플랫폼 원문 대조는 계속 미확인이다.
 
 | 확인 항목 | 상태 | 근거 |
 | --- | --- | --- |
 | 미션 ID | 확인 | B5-2 |
 | 공식 원문 | 부분 확인 | Owner 제공 전문을 Notion에 보관·읽기 확인. 공식 플랫폼 직접 대조 미실시 |
 | Notion 미션 페이지 | 확인 | 미션 카드 URL 위와 같음 |
-| GitHub 저장소 | 확인 | origin 연결, 원격은 빈 저장소(push 전) |
+| GitHub 저장소 | 확인 | origin 연결, `origin/main` = `fdc1e87`(M0, 2026-12-22 확인) |
 | 현행 정책 | 확인 | 운영 표준 v1.4 |
 | 로컬 실행 환경 | 확인 | Python 3.12.13, Git 2.53.0 |
-| Herdr worker 환경 | 미검증 | 별도 worker 실행 환경 확인하지 않음 |
-| M0 문서·설계·테스트 계획 | 작성 완료 | 이 커밋 |
-| Owner 목적·범위 승인 | 대기 | GPT 검토 후 Owner 승인 필요 |
+| Herdr worker 환경 | 확인(M1.1) | Herdr 0.9.5, Codex CLI 0.179.0 (gpt-6.2-sol · high · workspace-write · on-request). 상세는 RESUME |
+| M0 문서·설계·테스트 계획 | 작성 완료 | `fdc1e87` |
+| Owner 목적·범위 승인 | 승인 | 2026-12-22 D-02·D-08·D-12·D-13·D-18 권고안 승인, M1.1 착수 지시 |
 
 PASS 전환 조건: GPT 검토 반영 + Owner의 M0 설계 결정(특히 DESIGN.md §6) 승인. 공식 플랫폼 대조는 가능해질 때 수행하고, 그 전까지 미확인으로 유지한다.
