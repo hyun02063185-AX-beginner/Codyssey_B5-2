@@ -13,9 +13,9 @@
 - M1.1 핵심 알고리즘: **완료** — GPT 독립 검수 적합(알고리즘 범위, 시험 30/30 재실행, Notion 미션 카드 기록), 원격 push 완료
 - M1.2 커밋 모델·Hash·역색인: **완료** — GPT 독립 검수 적합(Python 3.12.16에서 47/47 재실행, Notion 미션 카드 기록), 원격 push 완료
 - M1.3 Repository·모듈 통합: **완료** — GPT 독립 검수 적합(Python 3.12.16에서 71/71 재실행, D-19·D-20 수용 권고, Notion 미션 카드 기록), 원격 push 완료
-- Phase: **M1.4 — CLI 통합·최종 기능 검증 (진행 중, 2026-12-22 Owner 작업 지시)**
+- Phase: **M1.4 — CLI 통합·최종 기능 검증 (완료, Owner 승인 대기)**
 - START_GATE: **PASS** (2026-12-22) — [START.md](START.md#start_gate-pass-2026-12-22)
-- FEATURE_GATE: 미진행 (M1.4 이후)
+- FEATURE_GATE: **PARTIAL** (Lead 판정, 2026-12-22) — 필수 36개 중 35개 PASS, R-CON-01만 3.10 실제 실행 미검증. 근거는 아래 [FEATURE_GATE](#feature_gate-판정-근거-2026-12-22). 최종 판정은 Owner
 
 ## M1.4 착수 기록 (2026-12-22, Windows)
 
@@ -25,6 +25,41 @@
 - 설계: D-19·D-20은 M1.4 작업 지시로 반영 확정. CLI 세부 규칙 D-21·D-22 추가
 - 모델: Claude 지정 Opus 5.5 High, **실제 세션 Opus 5.6** / Codex GPT-6.2 Sol High(지정과 같음)
 - Codex 한도: 5시간 32% 사용, 주간 67% 사용 → 착수 가능
+
+## M1.4 결과 (2026-12-22, Lead 독립 검증)
+
+| 파일 | 내용 | 담당 |
+| --- | --- | --- |
+| `main.py` | 버전 검사(3.10 미만은 종료 코드 1), 입출력 문자 오류 처리, REPL 실행 | Codex |
+| `minigit/cli.py` | 명령 해석·실행·출력 형식·REPL | Codex |
+| `minigit/errors.py` | `HASH_SPACE_EXHAUSTED`, `unknown_command` 추가 | Codex |
+| `tests/test_{cli,e2e}.py` | 신규 시험 18개 | Codex |
+| `README.md`, `DESIGN.md`(D-21·D-22), `START.md` | 실행 방법·기능 설명, CLI 규칙, 단계 | Claude (Lead) |
+
+| 검증 | 결과 |
+| --- | --- |
+| Windows Python 3.14.6 `python -m unittest discover -s tests -v` | **Ran 89 — OK** (기존 71 + 신규 18) |
+| WSL Ubuntu Python 3.14.4·3.13.13 전체 시험 | 각각 Ran 89 — OK |
+| `PYTHONHASHSEED=0/1/random`, `python -O` | 4회 모두 OK |
+| T-CLI-01~07, T-E2E-01~07, T-CON-01~05 | PASS |
+| `No path` 주입 시험(T-CLI-07) | PASS — 비연결 그래프에서 출력이 정확히 `No path` |
+| 무작위 명령 출력 대조(기대 출력은 Lead가 별도 작성) | 9,454줄 불일치 0. 잡음 입력 12,000줄에서 REPL 중단 0. LOG·PATH 순서 자체는 M1.3 참조 모델로 검증 |
+| 변이 시험 30개(저장소 밖 복사본) | 30개 모두 검출 |
+
+실제 프로그램 실행(Windows Terminal 계열 pane, PowerShell 7, `python main.py` 직접 입력):
+
+- 공식 참고 시나리오(init → commit → branch → switch → commit → switch → commit → log → path → search → log --sort-by=author)의 모든 명령이 참고 예시와 같은 순서·구조로 출력됨. 차이: hash 7자리, 검색 결과의 빈 줄 없음(형식은 원문이 자유로 둠)
+- 이어서 ancestors, `--author`, `--sort-by=date`, 한글·이모지 메시지, 잘못된 입력 2종 뒤 계속 동작 확인
+- Ctrl-C로 종료 → 종료 코드 0
+
+독립 검토: Claude Opus 5.6(구현 비담당)이 소스·시험 전체를 읽고 DESIGN §4와 일치함을 확인했다. 수정이 필요한 지적은 없었다. 알고리즘·모델·색인·Repository와 기존 시험은 변경하지 않았다.
+
+## FEATURE_GATE 판정 근거 (2026-12-22)
+
+- 충족: 필수 36개 중 35개 PASS(아래 대응표), 필수 명령 전부 실제 실행 확인, 자동 시험 89개 통과, 구현 비담당 독립 검토 완료, 미검증 항목 분리
+- 미충족: R-CON-01의 **Python 3.10 실제 실행**. 정적 호환 검사(T-CON-04)와 3.13·3.14 실제 실행은 통과했으나 3.10 실행으로 대체하지 않는다
+- PASS 전환 조건: Python 3.10에서 `python -m unittest discover -s tests` 89개 통과(T-CON-06). 또는 Owner가 미검증 상태를 수용하여 결정
+- 기능 완료 판정일 뿐이다. 학습 완료·제출·동료평가·공개는 별도이다
 
 ## M1.3 착수 기록 (2026-12-22, Windows)
 
@@ -148,43 +183,56 @@ M0 검토 사항 반영(`1087605`): D-02·D-08·D-12·D-13·D-18 확정, 필수 
   - F4 `path.py`의 `assert`가 `-O`에서 사라짐 → `RuntimeError` — 해결
 - 설계 일치 확인: 함수 시그니처·ValueError 조건·FIFO 동률·BFS 순서·안정 역순 정렬이 DESIGN §3과 일치. 알고리즘 구현에 `min`/`max` 미사용.
 
-## 요구사항별 상태 (필수 36개)
+## 필수 요구사항 36개 최종 대응표 (M1.4)
 
-`PASS(알고리즘)`·`PASS(모듈)` = 순수 함수·개별 모듈 수준에서 검증, Repository·CLI 통합은 미진행. 통합 전에는 요구사항 완료로 보지 않는다.
+집계: **PASS 35 / 실제 3.10 실행 미검증 1 = 36**. 요구 내용은 [REQUIREMENTS.md](REQUIREMENTS.md), 시험 내용은 [TEST_PLAN.md](../design/TEST_PLAN.md) 참조.
 
-M1.1 종료 시점 집계(아래 표 기준 정정): 현재 파일 검사 PASS 4 / 알고리즘 PASS 10 / 부분 1(R-DAG-03) / 정적 PASS·실행 미검증 1(R-CON-01) / 미진행 20 = 36. 이전 보고의 7·6·1·1·21은 오류였다.
+이전 단계 집계(통합 전 상태 포함): M1.1 = 4·10·부분 1·정적 1·미진행 20, M1.2 = 4·17·1·1·13, M1.3 = 4·24·정적 1·미진행 7.
 
-M1.2 종료 시점 집계: 현재 파일 검사 PASS 4 / 알고리즘·모듈 PASS 17 / 부분 1 / 정적 PASS·실행 미검증 1 / 미진행 13 = 36.
+| ID | 요구 | 상태 | 근거 |
+| --- | --- | --- | --- |
+| R-CLI-01 | 명령 대소문자 무시 | PASS | T-CLI-01 |
+| R-CLI-02 | 따옴표 문자열 인자 | PASS | T-CLI-02·03 |
+| R-CLI-03 | 옵션 표기 | PASS | T-CLI-04 |
+| R-CLI-04 | 표준 오류 메시지 | PASS | T-CLI-05 |
+| R-CLI-05 | REPL 반복·exit/quit | PASS | T-CLI-06, T-E2E-01, 실제 실행 |
+| R-DAG-01 | 커밋 필드 5개 | PASS | T-MOD-01, T-REPO-09 |
+| R-DAG-02 | 0개 이상 부모 | PASS | T-MOD-02, 다중 부모 그래프 주입 시험 |
+| R-DAG-03 | DAG 유지 | PASS | T-MOD-03, T-DAG-06 |
+| R-DAG-04 | hash로 빠른 조회 | PASS | T-MOD-04 |
+| R-DAG-05 | hash 세션 내 유일 | PASS | T-HASH-01~05, T-REPO-11 |
+| R-IDX-01 | 전체 순회 없는 검색 | PASS | T-IDX-05 |
+| R-IDX-02 | split·lower 토큰 | PASS | T-IDX-01 |
+| R-IDX-03 | keyword 색인 | PASS | T-IDX-02, T-REPO-10 |
+| R-IDX-04 | author 색인 | PASS | T-IDX-03, T-REPO-10 |
+| R-SORT-01 | `sorted()`·`list.sort()` 금지 | PASS | T-CON-01 |
+| R-SORT-02 | 비교 기준 교체 정렬 | PASS | T-SORT-01~05 |
+| R-CMD-01 | INIT | PASS | T-REPO-01~03, T-E2E-02 |
+| R-CMD-02 | BRANCH | PASS | T-REPO-04~06, T-E2E-02 |
+| R-CMD-03 | SWITCH | PASS | T-REPO-07·08, T-E2E-02 |
+| R-CMD-04 | COMMIT·색인 갱신 | PASS | T-REPO-09~11, T-E2E-02 |
+| R-CMD-05 | LOG 부모 우선·4개 정보 | PASS | T-DAG-01~05, T-E2E-02 |
+| R-CMD-06 | LOG --sort-by=date | PASS | T-SORT-03, T-E2E-03 |
+| R-CMD-07 | LOG --sort-by=author | PASS | T-SORT-04, T-E2E-04 |
+| R-CMD-08 | PATH 무방향 최단 경로 | PASS | T-PATH-01~03, T-E2E-07 |
+| R-CMD-09 | `No path` | PASS | T-PATH-04, T-CLI-07(주입 시험. 필수 명령만으로는 재현되지 않음) |
+| R-CMD-10 | PATH 사전순 동률 | PASS | T-PATH-05~07, Repository 주입 시험 |
+| R-CMD-11 | ANCESTORS 전체 조상 | PASS | T-ANC-01~05, T-E2E-07 |
+| R-CMD-12 | SEARCH keyword | PASS | T-IDX-02·04, T-E2E-05 |
+| R-CMD-13 | SEARCH --author | PASS | T-IDX-03, T-E2E-06 |
+| R-CON-01 | Python 3.10 이상 | **실제 3.10 실행 미검증** | T-CON-04 정적 PASS, 3.13·3.14 실행 PASS, T-CON-06 미검증 |
+| R-CON-02 | 그래프 라이브러리 금지 | PASS | T-CON-02 |
+| R-CON-03 | 정렬 표준 API 전부 금지 | PASS | T-CON-01, 소스 검토 |
+| R-CON-04 | 알고리즘 분리 | PASS | T-CON-03, 소스 검토 |
+| R-CON-05 | docstring | PASS | T-CON-05 |
+| R-CON-06 | 파일 추적·네트워크 없음 | PASS | 소스 검토: 파일·네트워크 API 사용 없음, 표준 라이브러리 import 7종만 사용 |
+| R-SUB-01 | `main.py` + README | PASS | T-E2E-01, README 갱신 |
 
-**M1.3 종료 시점 집계(아래 표)**: 현재 파일 검사 PASS 4 / Repository 통합까지 PASS 24 / 정적 PASS·실행 미검증 1 / 미진행 7 = 36. `PASS(통합)`도 CLI 출력은 확인하지 않은 상태이다.
+## 미검증 항목
 
-| 요구사항 | 상태 | 근거 |
-| --- | --- | --- |
-| R-SORT-01 정렬 API 금지 | PASS (현재 파일) | T-CON-01, 이후 단계마다 재실행 |
-| R-SORT-02 비교 기준 교체 | PASS (통합) | T-SORT-01~05, Repository LOG 정렬 시험 |
-| R-CON-02 그래프 라이브러리 금지 | PASS (현재 파일) | T-CON-02 |
-| R-CON-03 정렬 관련 API 전부 금지 | PASS (현재 파일) | T-CON-01 (동적 `getattr` 접근은 리뷰로 보완) |
-| R-CON-04 알고리즘 분리 | PASS (통합) | T-CON-03, Repository는 기존 함수를 호출만 함 |
-| R-CON-05 docstring | PASS (현재 파일) | T-CON-05 |
-| R-CON-01 Python 3.10+ | 정적 PASS / **실제 실행 미검증** | T-CON-04 PASS, T-CON-06 미진행(3.10 인터프리터 없음) |
-| R-DAG-01 커밋 필드 | PASS (통합) | T-MOD-01, T-REPO-09 |
-| R-DAG-02 0개 이상 부모 | PASS (통합) | T-MOD-02, 다중 부모·다중 루트 그래프 주입 시험 |
-| R-DAG-03 DAG | PASS (통합) | T-MOD-03, T-DAG-06 |
-| R-DAG-04 hash 조회 | PASS (통합) | T-MOD-04 |
-| R-DAG-05 hash 유일성 | PASS (통합) | T-HASH-01~05, T-REPO-11 |
-| R-IDX-01 전체 순회 없는 검색 | PASS (통합) | T-IDX-05 |
-| R-IDX-02·03·04 토큰·keyword·author 색인 | PASS (통합) | T-IDX-01~04, T-REPO-10 |
-| R-CMD-01·02·03·04 INIT·BRANCH·SWITCH·COMMIT | PASS (통합) | T-REPO-01~11. CLI는 M1.4 |
-| R-CMD-05·06·07 LOG | PASS (통합) | T-DAG-01~05, T-SORT-03·04. CLI는 M1.4 |
-| R-CMD-08·09·10 PATH | PASS (통합) | T-PATH-01~08. CLI `No path` 출력은 T-CLI-07(M1.4) |
-| R-CMD-11 ANCESTORS | PASS (통합) | T-ANC-01~05. CLI는 M1.4 |
-| R-CMD-12·13 SEARCH | PASS (통합) | T-IDX-02~05. CLI는 M1.4 |
-| R-CLI-01~05, R-CON-06, R-SUB-01 | 미진행 | M1.4 범위 |
-
-## 미진행·미검증 시험
-
-- 미진행(모듈 없음, 통과로 간주하지 않음): T-CLI-01~07, T-E2E-01~07
-- 미검증: T-CON-06 Python 3.10 실제 실행(2026-12-22 교육장 Mac·Windows 모두 3.10 없음), 공식 플랫폼 원문 직접 대조
+- T-CON-06 Python 3.10 실제 실행: 교육장 Mac·Windows·WSL 어디에도 3.10이 설치되어 있지 않음. 임시 폴더에 받은 공식 3.10.11 패키지로 실행하려 했으나 세션 권한 단계에서 거부되어 실행하지 않음
+- 공식 플랫폼 원문 직접 대조(Owner 제공 전문 기준으로만 확인)
+- 정적 검사 한계: `getattr` 문자열 접근은 자동 검출하지 못해 소스 검토로 보완
 
 ## Herdr worker 환경 — Windows (M1.3 실측)
 
@@ -205,6 +253,21 @@ M1.2 종료 시점 집계: 현재 파일 검사 PASS 4 / 알고리즘·모듈 PA
 - 최초 실행 시 Codex 폴더 신뢰 화면 → Owner가 직접 승인(에이전트 자동 입력 없음)
 - workspace-write 구현 동작 확인(파일 생성·시험 실행 정상, 허용 범위 밖 변경 없음, Git 상태 변경 없음)
 - 다른 미션 pane(`w3:p1`, B5-1 계열)은 조회만 하고 조작하지 않음
+
+## M1.4 작업 기록 (운영 표준 §5-A.4)
+
+```txt
+WORK_LEVEL: L2
+LEAD_AGENT: Claude Opus 5.6 (지정 Opus 5.5 High와 다름 — 세션 실제 모델)
+REVIEW_AGENT: Claude Opus 5.6 (구현 비담당 독립 검토)
+IMPL_AGENT: Codex GPT-6.2 Sol High (b52-m13 재사용, --no-daemon)
+SCOPE: main.py, minigit/cli.py, tests 2개 신규, errors.py 추가, 문서 4개 / 보호: 알고리즘·모델·색인·Repository·기존 시험
+REUSED_BASELINE: 82e87d7 (M1.3, 71 tests)
+QA_RUN: python -m unittest discover -s tests -v → Ran 89, OK (Windows 3.14, Linux 3.13·3.14) + 출력 대조, 변이 30개, 실제 실행
+CONTEXT_HANDOFF: docs/mission/RESUME.md + feat/m1-core
+USAGE: Codex 5시간 32% → 51% 사용, 주간 67% → 70% 사용(세션 기록값). Claude 미측정
+TOKEN_WASTE_OBSERVED: none
+```
 
 ## M1.3 작업 기록 (운영 표준 §5-A.4)
 
@@ -259,16 +322,16 @@ TOKEN_WASTE_OBSERVED: Codex가 착수 시 M0 상태로 남은 RESUME과 개정�
 
 ## 다음 담당 / 다음 작업
 
-1. **Owner**: M1.3 결과 승인, `feat/m1-core` push, M1.4 착수 결정
-2. **M1.4 (승인 후)**: `cli.py`·`main.py` + T-CLI-01~07(`No path` 주입 시험 포함), T-E2E-01~07, R-CON-06 리뷰
-3. M1.4 이후 FEATURE_GATE 판정
+1. **Owner**: M1.4 결과·FEATURE_GATE 판정, `feat/m1-core` push
+2. Python 3.10 실제 실행(T-CON-06)
+3. main 병합(Owner 승인 후), 이후 M2 기능 마감·학습. 보너스·스토리는 별도 승인
 
 ## Pending Owner decision
 
-- M1.3 승인(D-19·D-20 포함) 및 M1.4 착수
-- M1.3 커밋의 원격 push
-- Claude 모델: 지정 Opus 5.5 High와 실제 Opus 5.6의 차이 유지 또는 변경
-- Hash 고갈 시 CLI에 표시할 문구(M1.4)
+- M1.4 승인(D-21·D-22 포함)과 FEATURE_GATE 최종 판정
+- M1.4 커밋의 원격 push, main 병합 시점
+- Python 3.10 실행 방법(3.10이 있는 PC에서 실행 또는 실행 허용)
+- Claude 모델: 지정 Opus 5.5 High와 실제 Opus 5.6의 차이
 - worker pane `b52-m13` 유지 또는 종료
 
 ## 새 PC에서 재구성
@@ -278,7 +341,7 @@ git clone https://github.com/hyun02063185-AX-beginner/Codyssey_B5-2.git
 cd Codyssey_B5-2
 git switch feat/m1-core
 python3.12 --version                        # 3.10 이상
-python3.12 -m unittest discover -s tests -v # M1.3 기준 71 tests OK (Windows는 python)
+python3.12 -m unittest discover -s tests -v # M1.4 기준 89 tests OK (Windows는 python)
 ```
 
-M1.3 커밋은 push 전까지 집 Windows의 로컬 저장소에만 있다. 원격에서 받으면 M1.2(47 tests)까지만 있다.
+M1.4 커밋은 push 전까지 집 Windows의 로컬 저장소에만 있다. 원격에서 받으면 M1.3(71 tests)까지만 있다.
