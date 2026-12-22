@@ -10,30 +10,83 @@
 
 | 항목 | 상태 |
 | --- | --- |
-| 단계 | **M0 — 초기 구성·설계 완료, GPT 검토·Owner 승인 대기** |
-| 기능 구현 | 미착수 (M1에서 시작) |
-| 보너스 과제 | 범위 외 (필수 기능 완료 후 별도 승인) |
-| START_GATE | PARTIAL — 근거는 [START.md](docs/mission/START.md) |
+| 단계 | **M1 필수 기능 마감, Owner 최종 승인 대기** (`feat/m1-core`, main 미병합) |
+| 필수 기능 | 모두 구현. 시험 90개 통과(Windows 3.14, Linux 3.13·3.14) |
+| FEATURE_GATE | **PARTIAL** — 필수 36개 중 35개 PASS, Python 3.10 실제 실행만 미검증 |
+| 원격 상태 | M1.4(`e83dce7`)까지 push 완료. 이후 커밋은 `git status -sb`로 확인 |
+| 기타 미검증 | 공식 플랫폼 원문 직접 대조 |
+| 보너스 과제 | 범위 외 (별도 승인) |
+| 상세 기록 | [RESUME.md](docs/mission/RESUME.md) |
 
-## 목표 기능 (필수)
+## 실행
 
-| 영역 | 명령 |
-| --- | --- |
-| 저장소·브랜치 | `INIT <user_name>`, `BRANCH <branch_name>`, `SWITCH <branch_name>`, `COMMIT <message>` |
-| 로그·탐색 | `LOG`, `PATH <commit1> <commit2>`, `ANCESTORS <commit_hash>` |
-| 검색·정렬 | `SEARCH <keyword>`, `SEARCH --author=<name>`, `LOG --sort-by=date\|author` |
-| REPL | `mini-git>` 프롬프트, `exit` / `quit` 종료 |
-
-## 실행 (M1 이후)
-
-Python 3.10 이상이 필요하다. 교육장 Mac의 기본 `python3`는 3.9.6이므로 3.12를 명시해 실행한다.
+Python 3.10 이상이 필요하고 외부 패키지는 필요 없다.
 
 ```bash
-python3.12 main.py                       # REPL 실행
-python3.12 -m unittest discover -s tests # 테스트 실행
+python main.py                          # REPL 실행
+python -m unittest discover -s tests    # 시험 실행
 ```
 
-외부 패키지는 사용하지 않는다(표준 라이브러리만 사용, 그래프 전용 라이브러리·표준 정렬 API 금지).
+`python`이 3.10보다 낮거나 없으면 `python3.12`처럼 버전을 지정한다(교육장 Mac의 기본 `python3`는 3.9.6이다).
+
+## 명령
+
+| 명령 | 동작 |
+| --- | --- |
+| `INIT <user_name>` | 저장소와 `main` 브랜치를 만들고 사용자를 설정한다. 다시 실행하면 이력은 유지하고 사용자만 바꾼다 |
+| `BRANCH <branch_name>` | 현재 커밋을 가리키는 브랜치를 만든다. 커밋이 있어야 한다 |
+| `SWITCH <branch_name>` | HEAD를 지정한 브랜치로 옮긴다 |
+| `COMMIT <message>` | 현재 HEAD를 부모로 커밋을 만들고 검색 색인을 갱신한다 |
+| `LOG` | 모든 브랜치의 커밋을 부모가 자식보다 먼저 나오게 출력한다 |
+| `LOG --sort-by=date\|author` | 시각 또는 작성자 이름의 오름차순으로 출력한다. 작성자순은 부모 우선을 보장하지 않는다 |
+| `PATH <commit1> <commit2>` | 부모 연결을 양방향으로 보고 최단 경로를 출력한다. 여러 개면 사전순으로 가장 앞선 경로, 없으면 `No path` |
+| `ANCESTORS <commit_hash>` | 모든 조상을 가까운 순서로 출력한다 |
+| `SEARCH <keyword>` | 메시지에 그 단어가 있는 커밋을 찾는다. 여러 단어는 모두 포함해야 하며 단어의 일부로는 찾지 않는다 |
+| `SEARCH --author=<name>` | 작성자의 전체 이름으로 찾는다(대소문자 무시) |
+| `exit` / `quit` | 종료한다. EOF와 Ctrl-C로도 종료된다 |
+
+- 명령 이름과 옵션 이름은 대소문자를 구분하지 않는다.
+- `-fix`처럼 `-`로 시작하는 단어도 검색할 수 있다. `--`로 시작하는 단어는 옵션과 구별하기 위해 `SEARCH -- --force`처럼 `--`를 먼저 쓴다.
+- 공백이 있는 값은 따옴표로 감싼다: `COMMIT "Add login feature"`, `SEARCH --author="Alice Kim"`
+- commit hash는 7자리 전체를 입력한다.
+- 잘못된 입력은 `Invalid args`, `Unknown branch: <name>`, `Unknown commit: <hash>` 같은 한 줄 오류를 출력하고 계속 입력을 받는다. 전체 목록은 [DESIGN.md §4.2](docs/design/DESIGN.md#42-오류-메시지--r-cli-04)에 있다.
+
+실행 예(실제 출력, hash와 시각은 실행마다 다르다):
+
+```text
+mini-git> init "Alice"
+Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> commit "Initial commit"
+[main 6788d0d] Initial commit
+mini-git> branch feature
+Created branch: feature
+mini-git> switch feature
+Switched to branch: feature
+mini-git> commit "Add login feature"
+[feature f611733] Add login feature
+mini-git> log
+commit 6788d0d (Alice, 2026-12-22 23:40:41) [main]
+Initial commit
+commit f611733 (Alice, 2026-12-22 23:40:43) [feature]
+Add login feature
+mini-git> search login
+Found 1 commit:
+- f611733: Add login feature
+```
+
+## 직접 구현한 알고리즘
+
+| 기능 | 방법 | 시간복잡도 |
+| --- | --- | --- |
+| `LOG` | Kahn 위상 정렬 | O(V + E) |
+| `LOG --sort-by` | 안정 병합 정렬(비교 기준 교체 가능) | O(n log n) |
+| `PATH` | 무방향 BFS와 사전순 이웃 선택 | O(V + E) |
+| `ANCESTORS` | 부모 방향 BFS | O(V + E) |
+| `SEARCH` | 역색인(keyword, author) | 색인에서 찾은 목록 길이에 비례 |
+
+`sorted()`·`list.sort()` 등 표준 정렬 API와 그래프 전용 라이브러리는 사용하지 않는다.
 
 ## 문서 길잡이
 
@@ -46,14 +99,14 @@ python3.12 -m unittest discover -s tests # 테스트 실행
 | [docs/design/DESIGN.md](docs/design/DESIGN.md) | 데이터 모델·모듈 구조·알고리즘·설계 결정 |
 | [docs/design/TEST_PLAN.md](docs/design/TEST_PLAN.md) | 요구사항별 테스트 계획 |
 
-## 계획된 구조 (M1 구현 대상)
+## 구조
 
 ```text
 main.py                 # 엔트리 포인트 (REPL 실행)
 minigit/
   models.py             # Commit 데이터 모델
   hashing.py            # 세션 유일 hash 생성기
-  repository.py         # Repository: 브랜치·HEAD·커밋 저장소·명령 로직
+  repository.py         # Session·Repository: 브랜치·HEAD·커밋 저장소·명령 로직
   index.py              # 역색인 (keyword / author)
   errors.py             # 표준 오류 메시지
   cli.py                # 입력 파싱·명령 분배·출력 형식

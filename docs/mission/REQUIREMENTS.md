@@ -4,7 +4,8 @@
 
 - 설계 위치: `DESIGN §n` = [DESIGN.md](../design/DESIGN.md)의 절
 - 테스트: [TEST_PLAN.md](../design/TEST_PLAN.md)의 테스트 ID
-- 상태: M0 시점에서 모두 `미구현`
+- 필수 요구사항 수: **36개** (R-CLI 5 + R-DAG 5 + R-IDX 4 + R-SORT 2 + R-CMD 13 + R-CON 6 + R-SUB 1). 학습 목표 G-* 5개, 보너스 B-* 3개는 별도.
+- 상태: 요구사항별 구현·검증 상태는 [RESUME.md](RESUME.md)에 기록한다.
 
 ## 1. 필수 요구사항
 
