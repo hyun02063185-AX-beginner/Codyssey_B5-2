@@ -2,17 +2,26 @@
 
 - Updated: 2026-12-22
 - Repo / Branch: https://github.com/hyun02063185-AX-beginner/Codyssey_B5-2 · `feat/m1-core`
-- Base: `main@fdc1e87` (`origin/main`과 같음)
-- 브랜치 커밋: `1087605` 설계 문서 개정 → `9deec00` M1.1 알고리즘 구현·시험 → 이 RESUME 갱신 커밋(SHA는 `git log -1`로 확인)
-- Remote: `feat/m1-core` **push 안 함**
+- Base: `main@fdc1e87` (`origin/main`과 같음, main 미병합)
+- 브랜치 커밋: `1087605` 설계 문서 개정 → `9deec00` M1.1 알고리즘 구현·시험 → `2284c26` M1.1 결과 기록 → M1.2 커밋(`git log 2284c26..`로 확인)
+- Remote: `origin/feat/m1-core` = `2284c26` (M1.1까지 push 완료, 2026-12-22 Windows에서 fetch로 확인). M1.2 커밋은 **push 안 함**
 - Notion 미션 카드: https://app.notion.com/p/3d462d4e0380816eb1cec9a4338c6e49
 - 운영 표준: v1.4 (2026-12-12) https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e
 
 ## Phase / Gate
 
-- Phase: **M1.1 — 핵심 알고리즘 구현·검증 (완료, Owner 결정 대기)**
+- M1.1 핵심 알고리즘: **완료** — GPT 독립 검수 적합(알고리즘 범위, 시험 30/30 재실행, Notion 미션 카드 기록), 원격 push 완료
+- Phase: **M1.2 — 커밋 모델·Hash 생성기·역색인 (진행 중, 2026-12-22 Owner 작업 지시)**
 - START_GATE: **PASS** (2026-12-22) — [START.md](START.md#start_gate-pass-2026-12-22)
 - FEATURE_GATE: 미진행 (M1.4 이후)
+
+## M1.2 착수 기록 (2026-12-22, Windows)
+
+- 범위: `minigit/{models,hashing,index}.py`, `tests/{test_models,test_hashing,test_index}.py`. Repository·CLI·보너스·스토리 제외, M1.1 알고리즘 변경 금지
+- 시험: T-MOD-01·02, T-HASH-01~03·05, T-IDX-01~04 + 기존 30개 회귀
+- 환경: Windows 11 Pro, Git 2.54.0, Python 3.14.6(`python`). 3.10~3.13 인터프리터 없음 → T-CON-06 계속 미검증
+- 착수 전 회귀: `python -m unittest discover -s tests -v` → Ran 30, OK
+- Codex 한도: 5시간 12% 사용, 주간 64% 사용(22:47 세션 기록값) → 착수 가능
 
 ## M1.1 변경 파일
 
@@ -25,7 +34,7 @@
 
 M0 검토 사항 반영(`1087605`): D-02·D-08·D-12·D-13·D-18 확정, 필수 요구사항 36개 명시, 선형 이력과 연결 그래프 구분, `No path` CLI 검증 T-CLI-07(M1.4) 추가, 16^7 hash 범위·선형 탐사·고갈 예외, author 동률 규칙(casefold → 코드 포인트 → 위상 순서), 3.10 정적 검사(T-CON-04)와 실제 실행(T-CON-06) 분리.
 
-## 시험 결과 (2026-12-22, Lead 독립 재실행)
+## M1.1 시험 결과 (2026-12-22, Lead 독립 재실행)
 
 환경: 교육장 Mac, Darwin 24.6.0, Python 3.12.13 (`/usr/local/bin/python3.12`), 외부 패키지 없음.
 
@@ -57,7 +66,7 @@ M0 검토 사항 반영(`1087605`): D-02·D-08·D-12·D-13·D-18 확정, 필수 
 | 병합 비교를 `<=`로 변경(불안정) / PATH 동률 최대 선택 / Kahn LIFO | 검출 |
 | `getattr(x, "sort")` 문자열 동적 접근 | **미검출 — 정적 검사 한계(알려진 공백)**, 코드 리뷰로 보완 |
 
-## 독립 검토 기록
+## M1.1 독립 검토 기록
 
 - 검토자: Claude Opus 5.5 High (구현 담당 아님). 전 소스·시험 정독, 재실행, 변이 시험.
 - 1차 지적 4건 → Codex 수정 1회 → 지적 영역 재확인 완료.
@@ -70,6 +79,8 @@ M0 검토 사항 반영(`1087605`): D-02·D-08·D-12·D-13·D-18 확정, 필수 
 ## 요구사항별 상태 (필수 36개)
 
 `PASS(알고리즘)` = 순수 함수 수준에서 검증, Repository·CLI 통합은 미진행. 통합 전에는 요구사항 완료로 보지 않는다.
+
+M1.1 종료 시점 집계(아래 표 기준 정정): 현재 파일 검사 PASS 4 / 알고리즘 PASS 10 / 부분 1(R-DAG-03) / 정적 PASS·실행 미검증 1(R-CON-01) / 미진행 20 = 36. 이전 보고의 7·6·1·1·21은 오류였다.
 
 | 요구사항 | 상태 | 근거 |
 | --- | --- | --- |
