@@ -3,8 +3,8 @@
 - Updated: 2026-12-22
 - Repo / Branch: https://github.com/hyun02063185-AX-beginner/Codyssey_B5-2 · `feat/m1-core`
 - Base: `main@fdc1e87` (`origin/main`과 같음, main 미병합)
-- 브랜치 커밋: `1087605` 설계 문서 개정 → `9deec00` M1.1 알고리즘 구현·시험 → `2284c26` M1.1 결과 기록 → `b4b2655`·`a6b21fb`·`78aa42f` M1.2 → M1.3 커밋(`git log 78aa42f..`로 확인)
-- Remote: `origin/feat/m1-core` = `78aa42f` (M1.2까지 push 완료, fetch로 확인). M1.3 커밋은 **push 안 함**
+- 브랜치 커밋: `1087605` 설계 문서 개정 → `9deec00` M1.1 알고리즘 구현·시험 → `2284c26` M1.1 결과 기록 → `b4b2655`·`a6b21fb`·`78aa42f` M1.2 → `afe50fd`·`ba6dc45`·`82e87d7` M1.3 → M1.4 커밋(`git log 82e87d7..`로 확인)
+- Remote: `origin/feat/m1-core` = `82e87d7` (M1.3까지 push 완료, fetch로 확인). M1.4 커밋은 **push 안 함**
 - Notion 미션 카드: https://app.notion.com/p/3d462d4e0380816eb1cec9a4338c6e49
 - 운영 표준: v1.4 (2026-12-12) https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e
 
@@ -12,9 +12,19 @@
 
 - M1.1 핵심 알고리즘: **완료** — GPT 독립 검수 적합(알고리즘 범위, 시험 30/30 재실행, Notion 미션 카드 기록), 원격 push 완료
 - M1.2 커밋 모델·Hash·역색인: **완료** — GPT 독립 검수 적합(Python 3.12.16에서 47/47 재실행, Notion 미션 카드 기록), 원격 push 완료
-- Phase: **M1.3 — Repository 구현·모듈 통합 (완료, Owner 승인 대기)**
+- M1.3 Repository·모듈 통합: **완료** — GPT 독립 검수 적합(Python 3.12.16에서 71/71 재실행, D-19·D-20 수용 권고, Notion 미션 카드 기록), 원격 push 완료
+- Phase: **M1.4 — CLI 통합·최종 기능 검증 (진행 중, 2026-12-22 Owner 작업 지시)**
 - START_GATE: **PASS** (2026-12-22) — [START.md](START.md#start_gate-pass-2026-12-22)
 - FEATURE_GATE: 미진행 (M1.4 이후)
+
+## M1.4 착수 기록 (2026-12-22, Windows)
+
+- 범위: `main.py`, `minigit/cli.py`, `minigit/errors.py`(문구 추가만), `tests/{test_cli,test_e2e}.py`, README. 보너스·학습·시연·스토리 자료 제외
+- 시험: T-CLI-01~07, T-E2E-01~07 + 기존 71개 회귀
+- 착수 전 회귀: Ran 71, OK (Python 3.14.6)
+- 설계: D-19·D-20은 M1.4 작업 지시로 반영 확정. CLI 세부 규칙 D-21·D-22 추가
+- 모델: Claude 지정 Opus 5.5 High, **실제 세션 Opus 5.6** / Codex GPT-6.2 Sol High(지정과 같음)
+- Codex 한도: 5시간 32% 사용, 주간 67% 사용 → 착수 가능
 
 ## M1.3 착수 기록 (2026-12-22, Windows)
 

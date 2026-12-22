@@ -1,6 +1,6 @@
 # B5-2 Mini Git 설계 (M0)
 
-- 상태: M0 설계 → **M1.1 개정(2026-12-22)**: Owner 승인 결정(D-02·D-08·D-12·D-13·D-18) 확정, M0 검토 사항 반영 → **M1.3 보완(2026-12-22)**: 확정 문구 정정, 세션·커밋 추가 규칙(D-19·D-20)
+- 상태: M0 설계 → **M1.1 개정(2026-12-22)**: Owner 승인 결정(D-02·D-08·D-12·D-13·D-18) 확정, M0 검토 사항 반영 → **M1.3 보완(2026-12-22)**: 확정 문구 정정, 세션·커밋 추가 규칙(D-19·D-20) → **M1.4 보완(2026-12-22)**: CLI 세부 규칙(D-21·D-22)
 - 요구사항 ID: [REQUIREMENTS.md](../mission/REQUIREMENTS.md)
 - 표기: **[공식]** = 원문 요구, **[설계]** = 원문이 규정하지 않아 이 프로젝트가 정한 구현 결정(§7의 D-xx)
 
@@ -211,6 +211,7 @@ def merge_sort(items: Sequence[T], *, key: Callable[[T], Any] = identity,
 | `Unknown commit: <hash>` | PATH·ANCESTORS 대상 없음 | [공식] 예시 |
 | `Unknown command: <name>` | 등록되지 않은 명령 | [설계] |
 | `Not initialized` | INIT 전 다른 명령 | [설계] D-03 |
+| `Hash space exhausted` | COMMIT 시 hash 발급 범위 고갈(`HashSpaceExhausted`) | [설계] D-22, Owner 지시 |
 | `Branch already exists: <name>` | BRANCH 중복 | [설계] D-05 |
 | `No commits yet` | 빈 HEAD에서 BRANCH, 빈 저장소에서 LOG | [설계] D-04 |
 
@@ -230,7 +231,7 @@ def merge_sort(items: Sequence[T], *, key: Callable[[T], Any] = identity,
 | LOG --sort-by | 위와 같되 브랜치 표시 생략 |
 | PATH | `Path: <h1> -> <h2> -> ...` / `No path` |
 | ANCESTORS | `Ancestors of <h> (<n>):` + `- <hash>: <message>` 반복 / `No ancestors` |
-| SEARCH | `Found <n> commit(s):` + `- <hash>: <message>` 반복 / `No commits found.` |
+| SEARCH | `Found 1 commit:` 또는 `Found <n> commits:` + `- <hash>: <message>` 반복 / `No commits found.` |
 
 ## 5. 제약 준수 방법 — R-CON-01~06
 
@@ -279,6 +280,8 @@ def merge_sort(items: Sequence[T], *, key: Callable[[T], Any] = identity,
 | D-18 | LOG 범위 | **확정**: 저장소의 모든 커밋 | §6 |
 | D-19 | 세션 객체 | `repository.Session`이 HashGenerator·시계·Repository를 보관. 최초 INIT은 Repository 생성, 반복 INIT은 사용자만 변경 | D-02·D-03을 CLI 없이 시험. M1.3 Lead 결정 |
 | D-20 | 공백·상태 일관성 | 공백만 있는 사용자명·메시지·검색어는 빈 인자와 같이 `Invalid args`. BRANCH 검사 순서는 이름 형식 → 빈 HEAD → 중복. COMMIT은 실패할 수 있는 계산을 모두 마친 뒤 상태를 변경 | 원문 미규정. M1.3 Lead 결정 |
+| D-21 | CLI 해석 순서 | 따옴표 해석 → 명령 이름 → 인자 개수·옵션·빈 인자 → INIT 여부 → Repository 검사. LOG·SEARCH에서 `-`로 시작하는 인자는 옵션으로만 해석하므로 `-`로 시작하는 키워드는 검색할 수 없다. 사용자명·메시지는 `-`로 시작할 수 있다. `exit`·`quit`에 인자를 붙이면 `Invalid args`이고 종료하지 않는다. 명령 이름이 빈 문자열이면 `Invalid args` | 원문 미규정. M1.4 Lead 결정 |
+| D-22 | REPL 지속·문자 처리 | 표준 오류와 `Hash space exhausted`는 한 줄 출력 후 REPL 유지. 그 밖의 예외는 프로그램 결함이므로 숨기지 않는다. 화면 인코딩으로 표시할 수 없는 문자는 이스케이프해 출력하고 종료하지 않는다 | Owner 지시(M1.4), 문자 처리는 Lead 결정 |
 
 **주의 — 선형 이력과 연결 그래프의 구분, `No path`의 CLI 재현성**
 
