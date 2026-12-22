@@ -125,7 +125,7 @@ hash는 모두 7자리 고정 폭이다(D-14 전제).
 | T-CLI-01 | R-CLI-01 | `init`·`INIT`·`Init`, `log`·`LOG` 모두 동작 |
 | T-CLI-02 | R-CLI-02 | `COMMIT "Add login feature"`, `INIT "Alice Kim"`, `SEARCH "add login"` 인자 1개로 처리 |
 | T-CLI-03 | D-10 | 따옴표 없는 공백 인자·빈 인자·짝 없는 따옴표 = `Invalid args` |
-| T-CLI-04 | R-CLI-03 | `--sort-by=date`, `--sort-by=author`, `--author=Alice`, `--author="Alice Kim"` 허용. `--sort-by=size`, `--sort-by`, `--author=`, `-author=x` = `Invalid args` |
+| T-CLI-04 | R-CLI-03 | `--sort-by=date`, `--sort-by=author`, `--author=Alice`, `--author="Alice Kim"` 허용. `--sort-by=size`, `--sort-by`, `--author=`, `-author=x` = `Invalid args`. 하이픈 키워드(D-21): `SEARCH -fix`, `SEARCH -- --force`, `SEARCH -- --author=Alice`는 키워드 검색 |
 | T-CLI-05 | R-CLI-04 | 표준 오류 문구 정확 일치(DESIGN §4.2 표 전부), 오류 후 REPL 계속 |
 | T-CLI-06 | R-CLI-05 | 프롬프트 `mini-git> ` 출력, `exit`·`QUIT`·EOF로 종료, 빈 줄 무시, `Unknown command: <x>` |
 | T-CLI-07 | R-CMD-09 | **경로 없음 CLI 출력**: 비연결 그래프(G-DISJOINT)를 미리 넣은 Repository를 세션에 주입하고 `PATH x1 x2` 출력이 정확히 `No path`인지 확인. 필수 CLI 조작만으로는 비연결 그래프를 만들 수 없으므로(DESIGN §7 주의) 주입 방식으로 검증 |

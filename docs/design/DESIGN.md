@@ -1,6 +1,6 @@
 # B5-2 Mini Git 설계 (M0)
 
-- 상태: M0 설계 → **M1.1 개정(2026-12-22)**: Owner 승인 결정(D-02·D-08·D-12·D-13·D-18) 확정, M0 검토 사항 반영 → **M1.3 보완(2026-12-22)**: 확정 문구 정정, 세션·커밋 추가 규칙(D-19·D-20) → **M1.4 보완(2026-12-22)**: CLI 세부 규칙(D-21·D-22)
+- 상태: M0 설계 → **M1.1 개정(2026-12-22)**: Owner 승인 결정(D-02·D-08·D-12·D-13·D-18) 확정, M0 검토 사항 반영 → **M1.3 보완(2026-12-22)**: 확정 문구 정정, 세션·커밋 추가 규칙(D-19·D-20) → **M1.4 보완(2026-12-22)**: CLI 세부 규칙(D-21·D-22), 하이픈 키워드 검색 허용(D-21 개정)
 - 요구사항 ID: [REQUIREMENTS.md](../mission/REQUIREMENTS.md)
 - 표기: **[공식]** = 원문 요구, **[설계]** = 원문이 규정하지 않아 이 프로젝트가 정한 구현 결정(§7의 D-xx)
 
@@ -280,7 +280,7 @@ def merge_sort(items: Sequence[T], *, key: Callable[[T], Any] = identity,
 | D-18 | LOG 범위 | **확정**: 저장소의 모든 커밋 | §6 |
 | D-19 | 세션 객체 | `repository.Session`이 HashGenerator·시계·Repository를 보관. 최초 INIT은 Repository 생성, 반복 INIT은 사용자만 변경 | D-02·D-03을 CLI 없이 시험. M1.3 Lead 결정 |
 | D-20 | 공백·상태 일관성 | 공백만 있는 사용자명·메시지·검색어는 빈 인자와 같이 `Invalid args`. BRANCH 검사 순서는 이름 형식 → 빈 HEAD → 중복. COMMIT은 실패할 수 있는 계산을 모두 마친 뒤 상태를 변경 | 원문 미규정. M1.3 Lead 결정 |
-| D-21 | CLI 해석 순서 | 따옴표 해석 → 명령 이름 → 인자 개수·옵션·빈 인자 → INIT 여부 → Repository 검사. LOG·SEARCH에서 `-`로 시작하는 인자는 옵션으로만 해석하므로 `-`로 시작하는 키워드는 검색할 수 없다. 사용자명·메시지는 `-`로 시작할 수 있다. `exit`·`quit`에 인자를 붙이면 `Invalid args`이고 종료하지 않는다. 명령 이름이 빈 문자열이면 `Invalid args`. `Unknown command`의 이름은 소문자로 바꿔 표시한다 | 원문 미규정. M1.4 Lead 결정 |
+| D-21 | CLI 해석 순서 | 따옴표 해석 → 명령 이름 → 인자 개수·옵션·빈 인자 → INIT 여부 → Repository 검사. SEARCH에서 `--`로 시작하는 인자는 옵션으로만 해석하고(`--author=<name>` 외에는 `Invalid args`), 그 밖에 `-`로 시작하는 값은 키워드이다. `-author`·`-author=...`는 옵션 오타로 보고 `Invalid args`이다. `SEARCH -- <keyword>`는 `--` 뒤를 항상 키워드로 처리하므로 `--force` 같은 단어도 검색할 수 있다. 사용자명·메시지는 `-`로 시작할 수 있다. `exit`·`quit`에 인자를 붙이면 `Invalid args`이고 종료하지 않는다. 명령 이름이 빈 문자열이면 `Invalid args`. `Unknown command`의 이름은 소문자로 바꿔 표시한다 | 원문 미규정. M1.4 Lead 결정, 하이픈 키워드 규칙은 GPT 검토·Owner 지시로 개정 |
 | D-22 | REPL 지속·문자 처리 | 표준 오류와 `Hash space exhausted`는 한 줄 출력 후 REPL 유지. 그 밖의 예외는 프로그램 결함이므로 숨기지 않는다. 화면 인코딩으로 표시할 수 없는 문자는 이스케이프해 출력하고 종료하지 않는다 | Owner 지시(M1.4), 문자 처리는 Lead 결정 |
 
 **주의 — 선형 이력과 연결 그래프의 구분, `No path`의 CLI 재현성**

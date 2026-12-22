@@ -10,9 +10,11 @@
 
 | 항목 | 상태 |
 | --- | --- |
-| 단계 | **M1.4 — CLI 통합·최종 기능 검증 완료, Owner 승인 대기** (`feat/m1-core`) |
-| 필수 기능 | 모두 구현. 시험 89개 통과(Windows 3.14, Linux 3.13·3.14) |
-| 미검증 | Python 3.10 실제 실행, 공식 플랫폼 원문 직접 대조 |
+| 단계 | **M1 필수 기능 마감, Owner 최종 승인 대기** (`feat/m1-core`, main 미병합) |
+| 필수 기능 | 모두 구현. 시험 90개 통과(Windows 3.14, Linux 3.13·3.14) |
+| FEATURE_GATE | **PARTIAL** — 필수 36개 중 35개 PASS, Python 3.10 실제 실행만 미검증 |
+| 원격 상태 | M1.4(`e83dce7`)까지 push 완료. 이후 커밋은 `git status -sb`로 확인 |
+| 기타 미검증 | 공식 플랫폼 원문 직접 대조 |
 | 보너스 과제 | 범위 외 (별도 승인) |
 | 상세 기록 | [RESUME.md](docs/mission/RESUME.md) |
 
@@ -44,6 +46,7 @@ python -m unittest discover -s tests    # 시험 실행
 | `exit` / `quit` | 종료한다. EOF와 Ctrl-C로도 종료된다 |
 
 - 명령 이름과 옵션 이름은 대소문자를 구분하지 않는다.
+- `-fix`처럼 `-`로 시작하는 단어도 검색할 수 있다. `--`로 시작하는 단어는 옵션과 구별하기 위해 `SEARCH -- --force`처럼 `--`를 먼저 쓴다.
 - 공백이 있는 값은 따옴표로 감싼다: `COMMIT "Add login feature"`, `SEARCH --author="Alice Kim"`
 - commit hash는 7자리 전체를 입력한다.
 - 잘못된 입력은 `Invalid args`, `Unknown branch: <name>`, `Unknown commit: <hash>` 같은 한 줄 오류를 출력하고 계속 입력을 받는다. 전체 목록은 [DESIGN.md §4.2](docs/design/DESIGN.md#42-오류-메시지--r-cli-04)에 있다.

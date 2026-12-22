@@ -3,8 +3,8 @@
 - Updated: 2026-12-22
 - Repo / Branch: https://github.com/hyun02063185-AX-beginner/Codyssey_B5-2 · `feat/m1-core`
 - Base: `main@fdc1e87` (`origin/main`과 같음, main 미병합)
-- 브랜치 커밋: `1087605` 설계 문서 개정 → `9deec00` M1.1 알고리즘 구현·시험 → `2284c26` M1.1 결과 기록 → `b4b2655`·`a6b21fb`·`78aa42f` M1.2 → `afe50fd`·`ba6dc45`·`82e87d7` M1.3 → M1.4 커밋(`git log 82e87d7..`로 확인)
-- Remote: `origin/feat/m1-core` = `82e87d7` (M1.3까지 push 완료, fetch로 확인). M1.4 커밋은 **push 안 함**
+- 브랜치 커밋: `1087605` 설계 문서 개정 → `9deec00` M1.1 알고리즘 구현·시험 → `2284c26` M1.1 결과 기록 → `b4b2655`·`a6b21fb`·`78aa42f` M1.2 → `afe50fd`·`ba6dc45`·`82e87d7` M1.3 → `fb7ec3a`·`556658c`·`e83dce7` M1.4 → 기능 마감 보완 커밋(`git log e83dce7..`로 확인)
+- Remote: `origin/feat/m1-core` = `e83dce7` (M1.4까지 push 완료, 2026-12-22 fetch로 확인). 기능 마감 보완 커밋은 작성 시점에 push 전이며 Owner가 push한다
 - Notion 미션 카드: https://app.notion.com/p/3d462d4e0380816eb1cec9a4338c6e49
 - 운영 표준: v1.4 (2026-12-12) https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e
 
@@ -13,9 +13,27 @@
 - M1.1 핵심 알고리즘: **완료** — GPT 독립 검수 적합(알고리즘 범위, 시험 30/30 재실행, Notion 미션 카드 기록), 원격 push 완료
 - M1.2 커밋 모델·Hash·역색인: **완료** — GPT 독립 검수 적합(Python 3.12.16에서 47/47 재실행, Notion 미션 카드 기록), 원격 push 완료
 - M1.3 Repository·모듈 통합: **완료** — GPT 독립 검수 적합(Python 3.12.16에서 71/71 재실행, D-19·D-20 수용 권고, Notion 미션 카드 기록), 원격 push 완료
-- Phase: **M1.4 — CLI 통합·최종 기능 검증 (완료, Owner 승인 대기)**
+- M1.4 CLI 통합·최종 기능 검증: **완료** — GPT 독립 검수 적합(Python 3.12.16에서 89/89 재실행, Notion 미션 카드 기록), 원격 push 완료
+- Phase: **M1 기능 마감 — GPT 검토 반영(D-21 보완) 완료, Owner 최종 승인·main 병합 대기**
 - START_GATE: **PASS** (2026-12-22) — [START.md](START.md#start_gate-pass-2026-12-22)
 - FEATURE_GATE: **PARTIAL** (Lead 판정, 2026-12-22) — 필수 36개 중 35개 PASS, R-CON-01만 3.10 실제 실행 미검증. 근거는 아래 [FEATURE_GATE](#feature_gate-판정-근거-2026-12-22). 최종 판정은 Owner
+
+## 기능 마감 보완 (2026-12-22, 기준 `e83dce7`)
+
+- 원인: GPT 검토에서 D-21의 "하이픈으로 시작하는 키워드는 검색 불가"가 원문에 없는 제한으로 지적됨
+- 변경: `SEARCH -fix`는 키워드 검색. `--`로 시작하면 옵션으로만 해석(오타는 `Invalid args`). `SEARCH -- <keyword>`는 항상 키워드 검색. `-author=x`는 계속 `Invalid args`
+- 파일: `minigit/cli.py`, `tests/test_{cli,e2e}.py`(Codex), `DESIGN.md`·`TEST_PLAN.md`·`README.md`·`START.md`·이 문서(Claude)
+
+| 검증 | 결과 |
+| --- | --- |
+| 전체 시험(Windows 3.14.6, WSL 3.14.4·3.13.13) | 각각 **Ran 90 — OK**. 기존 89개 이름이 모두 남아 있음을 `e83dce7`과 대조 |
+| `python -O`, `PYTHONHASHSEED=0` | OK |
+| 기존 시험 변경 | 단언 2건(`SEARCH "-term"`, `SEARCH -`)만 Invalid args 목록에서 제외. 규칙 변경에 따른 것 |
+| 하이픈 단어 12종 × 입력 형식 대조(Lead 작성) | 62건 불일치 0 |
+| 무작위 명령 출력 재대조 | 4,997줄 불일치 0 |
+| 변이 시험 | M1.4 변이 29개 + 새 규칙 변이 9개 = 38개 모두 검출. 처음에는 새 규칙 변이 2개(`-authors`, 인자 3개)를 놓쳐 Lead가 시험 입력 2건을 추가한 뒤 재확인 |
+
+독립 검토: Claude Opus 5.6(구현 비담당)이 변경 전체를 읽음. 구현 수정은 없었고 시험 빈틈 2건만 보완함.
 
 ## M1.4 착수 기록 (2026-12-22, Windows)
 
@@ -56,9 +74,9 @@
 
 ## FEATURE_GATE 판정 근거 (2026-12-22)
 
-- 충족: 필수 36개 중 35개 PASS(아래 대응표), 필수 명령 전부 실제 실행 확인, 자동 시험 89개 통과, 구현 비담당 독립 검토 완료, 미검증 항목 분리
-- 미충족: R-CON-01의 **Python 3.10 실제 실행**. 정적 호환 검사(T-CON-04)와 3.13·3.14 실제 실행은 통과했으나 3.10 실행으로 대체하지 않는다
-- PASS 전환 조건: Python 3.10에서 `python -m unittest discover -s tests` 89개 통과(T-CON-06). 또는 Owner가 미검증 상태를 수용하여 결정
+- 충족: 필수 36개 중 35개 PASS(아래 대응표), 필수 명령 전부 실제 실행 확인, 자동 시험 90개 통과, 구현 비담당 독립 검토와 GPT 검토 완료(지적된 D-21은 보완), 미검증 항목 분리
+- 미충족: R-CON-01의 **Python 3.10 실제 실행**. 정적 호환 검사(T-CON-04)와 3.13·3.14 실제 실행(90개), GPT의 3.12.16 실행(보완 전 89개)은 통과했으나 3.10 실행으로 대체하지 않는다
+- PASS 전환 조건: Python 3.10에서 `python -m unittest discover -s tests` 90개 통과(T-CON-06). 또는 Owner가 미검증 상태를 수용하여 결정
 - 기능 완료 판정일 뿐이다. 학습 완료·제출·동료평가·공개는 별도이다
 
 ## M1.3 착수 기록 (2026-12-22, Windows)
@@ -185,7 +203,7 @@ M0 검토 사항 반영(`1087605`): D-02·D-08·D-12·D-13·D-18 확정, 필수 
 
 ## 필수 요구사항 36개 최종 대응표 (M1.4)
 
-집계: **PASS 35 / 실제 3.10 실행 미검증 1 = 36**. 요구 내용은 [REQUIREMENTS.md](REQUIREMENTS.md), 시험 내용은 [TEST_PLAN.md](../design/TEST_PLAN.md) 참조.
+2026-12-22 기능 마감 보완 후 갱신. 집계: **PASS 35 / 실제 3.10 실행 미검증 1 = 36**. 요구 내용은 [REQUIREMENTS.md](REQUIREMENTS.md), 시험 내용은 [TEST_PLAN.md](../design/TEST_PLAN.md) 참조.
 
 이전 단계 집계(통합 전 상태 포함): M1.1 = 4·10·부분 1·정적 1·미진행 20, M1.2 = 4·17·1·1·13, M1.3 = 4·24·정적 1·미진행 7.
 
@@ -193,7 +211,7 @@ M0 검토 사항 반영(`1087605`): D-02·D-08·D-12·D-13·D-18 확정, 필수 
 | --- | --- | --- | --- |
 | R-CLI-01 | 명령 대소문자 무시 | PASS | T-CLI-01 |
 | R-CLI-02 | 따옴표 문자열 인자 | PASS | T-CLI-02·03 |
-| R-CLI-03 | 옵션 표기 | PASS | T-CLI-04 |
+| R-CLI-03 | 옵션 표기 | PASS | T-CLI-04(하이픈 키워드와의 구별 포함) |
 | R-CLI-04 | 표준 오류 메시지 | PASS | T-CLI-05 |
 | R-CLI-05 | REPL 반복·exit/quit | PASS | T-CLI-06, T-E2E-01, 실제 실행 |
 | R-DAG-01 | 커밋 필드 5개 | PASS | T-MOD-01, T-REPO-09 |
@@ -218,7 +236,7 @@ M0 검토 사항 반영(`1087605`): D-02·D-08·D-12·D-13·D-18 확정, 필수 
 | R-CMD-09 | `No path` | PASS | T-PATH-04, T-CLI-07(주입 시험. 필수 명령만으로는 재현되지 않음) |
 | R-CMD-10 | PATH 사전순 동률 | PASS | T-PATH-05~07, Repository 주입 시험 |
 | R-CMD-11 | ANCESTORS 전체 조상 | PASS | T-ANC-01~05, T-E2E-07 |
-| R-CMD-12 | SEARCH keyword | PASS | T-IDX-02·04, T-E2E-05 |
+| R-CMD-12 | SEARCH keyword | PASS | T-IDX-02·04, T-E2E-05, 하이픈 키워드는 T-CLI-04 |
 | R-CMD-13 | SEARCH --author | PASS | T-IDX-03, T-E2E-06 |
 | R-CON-01 | Python 3.10 이상 | **실제 3.10 실행 미검증** | T-CON-04 정적 PASS, 3.13·3.14 실행 PASS, T-CON-06 미검증 |
 | R-CON-02 | 그래프 라이브러리 금지 | PASS | T-CON-02 |
@@ -230,7 +248,7 @@ M0 검토 사항 반영(`1087605`): D-02·D-08·D-12·D-13·D-18 확정, 필수 
 
 ## 미검증 항목
 
-- T-CON-06 Python 3.10 실제 실행: 교육장 Mac·Windows·WSL 어디에도 3.10이 설치되어 있지 않음. 임시 폴더에 받은 공식 3.10.11 패키지로 실행하려 했으나 세션 권한 단계에서 거부되어 실행하지 않음
+- T-CON-06 Python 3.10 실제 실행: 교육장 Mac·Windows·WSL 어디에도 3.10이 설치되어 있지 않음(기능 마감 시 Windows·WSL 재확인). 임시 폴더에 받은 공식 3.10.11 패키지로 실행하려 했으나 세션 권한 단계에서 거부되어 실행하지 않음
 - 공식 플랫폼 원문 직접 대조(Owner 제공 전문 기준으로만 확인)
 - 정적 검사 한계: `getattr` 문자열 접근은 자동 검출하지 못해 소스 검토로 보완
 
@@ -265,7 +283,7 @@ SCOPE: main.py, minigit/cli.py, tests 2개 신규, errors.py 추가, 문서 4개
 REUSED_BASELINE: 82e87d7 (M1.3, 71 tests)
 QA_RUN: python -m unittest discover -s tests -v → Ran 89, OK (Windows 3.14, Linux 3.13·3.14) + 출력 대조, 변이 30개, 실제 실행
 CONTEXT_HANDOFF: docs/mission/RESUME.md + feat/m1-core
-USAGE: Codex 5시간 32% → 51% 사용, 주간 67% → 70% 사용(세션 기록값). Claude 미측정
+USAGE: Codex 5시간 32% → 51% 사용, 주간 67% → 70% 사용(세션 기록값). 기능 마감 보완 후 5시간 잔량 42%(TUI 표시). Claude 미측정
 TOKEN_WASTE_OBSERVED: none
 ```
 
@@ -322,14 +340,14 @@ TOKEN_WASTE_OBSERVED: Codex가 착수 시 M0 상태로 남은 RESUME과 개정�
 
 ## 다음 담당 / 다음 작업
 
-1. **Owner**: M1.4 결과·FEATURE_GATE 판정, `feat/m1-core` push
+1. **Owner**: 기능 마감 결과·FEATURE_GATE 판정, `feat/m1-core` push
 2. Python 3.10 실제 실행(T-CON-06)
 3. main 병합(Owner 승인 후), 이후 M2 기능 마감·학습. 보너스·스토리는 별도 승인
 
 ## Pending Owner decision
 
-- M1.4 승인(D-21·D-22 포함)과 FEATURE_GATE 최종 판정
-- M1.4 커밋의 원격 push, main 병합 시점
+- 기능 마감 승인(개정된 D-21과 D-22 포함)과 FEATURE_GATE 최종 판정
+- 기능 마감 보완 커밋의 원격 push, main 병합
 - Python 3.10 실행 방법(3.10이 있는 PC에서 실행 또는 실행 허용)
 - Claude 모델: 지정 Opus 5.5 High와 실제 Opus 5.6의 차이
 - worker pane `b52-m13` 유지 또는 종료
@@ -341,7 +359,7 @@ git clone https://github.com/hyun02063185-AX-beginner/Codyssey_B5-2.git
 cd Codyssey_B5-2
 git switch feat/m1-core
 python3.12 --version                        # 3.10 이상
-python3.12 -m unittest discover -s tests -v # M1.4 기준 89 tests OK (Windows는 python)
+python3.12 -m unittest discover -s tests -v # 기능 마감 기준 90 tests OK (Windows는 python)
 ```
 
-M1.4 커밋은 push 전까지 집 Windows의 로컬 저장소에만 있다. 원격에서 받으면 M1.3(71 tests)까지만 있다.
+원격 `e83dce7`까지는 89 tests이다. 90 tests인 기능 마감 보완은 Owner push 이후 원격에서 받을 수 있다.
