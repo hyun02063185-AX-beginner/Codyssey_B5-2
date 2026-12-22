@@ -1,6 +1,6 @@
 # B5-2 Mini Git 설계 (M0)
 
-- 상태: M0 설계 → **M1.1 개정(2026-12-22)**: Owner 승인 결정(D-02·D-08·D-12·D-13·D-18) 확정, M0 검토 사항 반영
+- 상태: M0 설계 → **M1.1 개정(2026-12-22)**: Owner 승인 결정(D-02·D-08·D-12·D-13·D-18) 확정, M0 검토 사항 반영 → **M1.3 보완(2026-12-22)**: 확정 문구 정정, 세션·커밋 추가 규칙(D-19·D-20)
 - 요구사항 ID: [REQUIREMENTS.md](../mission/REQUIREMENTS.md)
 - 표기: **[공식]** = 원문 요구, **[설계]** = 원문이 규정하지 않아 이 프로젝트가 정한 구현 결정(§7의 D-xx)
 
@@ -77,21 +77,22 @@ class Commit:
 | `_hashgen` | `HashGenerator` | 세션에서 주입 |
 | `_clock` | `Callable[[], datetime]` | 기본 `datetime.now`, 시험에서 주입 |
 
-INIT 전에는 Repository가 존재하지 않는다(세션의 `repo = None`). INIT 외의 명령은 `Not initialized`를 출력한다(D-03).
+INIT 전에는 Repository가 존재하지 않는다. `repository.Session`(D-19)이 `HashGenerator`·시계와 Repository(없으면 `None`)를 보관하고, INIT 전에 Repository를 요청하면 `Not initialized`를 올린다(D-03).
 
 ### 2.4 DAG 불변식 — R-DAG-03, G-01
 
 1. 새 커밋의 부모는 **이미 저장소에 있는** 커밋이어야 한다(`add_commit`에서 검증).
 2. 커밋은 생성 후 변경되지 않는다(frozen).
 3. 따라서 모든 간선은 "새 커밋 → 과거 커밋" 방향이다. 순환이 생기려면 과거 커밋이 미래 커밋을 부모로 가져야 하는데 2에 의해 불가능하다. 그러므로 그래프는 항상 DAG이다.
-4. 방어 확인: `topological_order()`가 모든 노드를 출력하지 못하면 순환으로 판단해 예외를 올린다(시험으로만 도달 가능).
+4. `add_commit`은 이미 있는 hash도 거부한다. 기존 커밋을 덮어써서 간선이 바뀌거나 순환이 생기는 것을 막는다. 두 위반은 사용자 입력 오류가 아닌 내부 계약 위반이므로 `ValueError`이다.
+5. 방어 확인: `topological_order()`가 모든 노드를 출력하지 못하면 순환으로 판단해 예외를 올린다(시험으로만 도달 가능).
 
 ### 2.5 명령별 상태 변화
 
 | 명령 | 전제 | 상태 변화 | 결과 데이터 |
 | --- | --- | --- | --- |
 | `INIT u` (최초) | — | 새 Repository, `_branches={"main": None}`, `_head="main"`, `_user=u` | 현재 브랜치, 사용자 |
-| `INIT u` (반복) | 저장소 있음 | **D-02 (Owner 결정 대기)** — 권고안: 이력 유지, `_user`만 변경 | 재초기화 표시, 현재 브랜치, 사용자 |
+| `INIT u` (반복) | 저장소 있음 | **D-02 (확정)** — 이력·브랜치·HEAD 유지, `_user`만 변경 | 재초기화 표시, 현재 브랜치, 사용자 |
 | `BRANCH b` | HEAD에 커밋 있음(D-04), `b` 미존재(D-05) | `_branches[b] = _branches[_head]` | 브랜치 이름 |
 | `SWITCH b` | `b` 존재(D-06) | `_head = b` | 브랜치 이름 |
 | `COMMIT m` | — | parents = `(tip,)` 또는 `()`(빈 HEAD). 커밋 저장, `_branches[_head] = new`, 두 역색인 갱신 | 새 Commit |
@@ -119,7 +120,7 @@ def topological_order(parents: Mapping[str, Sequence[str]]) -> list[str]:
 - 보장: 어떤 커밋도 모든 부모가 출력되기 전에는 큐에 들어가지 않는다 → 부모가 항상 자식보다 먼저 출력된다.
 - 복잡도: O(V + E). 큐는 `collections.deque`(기본 자료구조, 정렬·그래프 API 아님).
 - [설계] D-07: 동률(동시에 준비된 노드) 처리 = FIFO + 생성 순서. 결정적이며, 생성 순서(=시간순)와 다른 결과가 나올 수 있어 "위상 순서 ≠ 시간순"을 관찰할 수 있다.
-- [설계] D-18: LOG 대상은 HEAD에서 도달 가능한 커밋이 아니라 **저장소의 모든 커밋**이다(원문 참고 예시가 다른 브랜치 커밋도 출력함). Owner 결정 대기.
+- [설계] D-18: LOG 대상은 HEAD에서 도달 가능한 커밋이 아니라 **저장소의 모든 커밋**이다(원문 참고 예시가 다른 브랜치 커밋도 출력함). 확정(§6).
 
 ### 3.2 최단 경로 — `path.shortest_path()` — R-CMD-08~10, G-03
 
@@ -276,6 +277,8 @@ def merge_sort(items: Sequence[T], *, key: Callable[[T], Any] = identity,
 | D-16 | 출력 형식 | §4.3 | 원문 "형식 자유" |
 | D-17 | 종료 | `exit`/`quit`/EOF/Ctrl-C | 원문 exit/quit |
 | D-18 | LOG 범위 | **확정**: 저장소의 모든 커밋 | §6 |
+| D-19 | 세션 객체 | `repository.Session`이 HashGenerator·시계·Repository를 보관. 최초 INIT은 Repository 생성, 반복 INIT은 사용자만 변경 | D-02·D-03을 CLI 없이 시험. M1.3 Lead 결정 |
+| D-20 | 공백·상태 일관성 | 공백만 있는 사용자명·메시지·검색어는 빈 인자와 같이 `Invalid args`. BRANCH 검사 순서는 이름 형식 → 빈 HEAD → 중복. COMMIT은 실패할 수 있는 계산을 모두 마친 뒤 상태를 변경 | 원문 미규정. M1.3 Lead 결정 |
 
 **주의 — 선형 이력과 연결 그래프의 구분, `No path`의 CLI 재현성**
 
