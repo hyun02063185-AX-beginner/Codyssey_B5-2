@@ -1,10 +1,10 @@
 # RESUME — B5-2 Mini Git
 
 - Updated: 2026-12-23
-- Repo / Branch: https://github.com/hyun02063185-AX-beginner/Codyssey_B5-2 · `docs/b52-learning-materials`
-- Base: `main@bddc64b` (= `origin/main`, 2026-12-23 fetch로 확인). M1은 Owner가 PR #1로 병합했고, 병합 전 `5cb09aa`와 파일 차이가 없다
-- 브랜치 커밋: M2 문서 커밋(`git log bddc64b..`로 확인)
-- Remote: `origin/main` = `bddc64b`, `origin/feat/m1-core` = `5cb09aa`, `origin/docs/b52-learning-materials` = `f597766`(M2 초판 push 완료, 2026-12-23 fetch로 확인). 이후의 문서 보완 커밋은 작성 시점에 push 전이며 Owner가 push한다(`git status -sb`로 확인)
+- Repo / Branch: https://github.com/hyun02063185-AX-beginner/Codyssey_B5-2 · `docs/b52-peer-review`
+- Base: `main@1455f97` (= `origin/main`, 2026-12-23 fetch로 확인). Owner가 M1(PR #1)과 M2(PR #2)를 병합했고, 병합 전 `f24ad22`와 파일 차이가 없다
+- 브랜치 커밋: M3 문서 커밋(`git log 1455f97..`로 확인)
+- Remote: `docs/b52-peer-review`는 작성 시점에 push 전이며 Owner가 push한다(`git status -sb`로 확인)
 - Notion 미션 카드: https://app.notion.com/p/3d462d4e0380816eb1cec9a4338c6e49
 - 운영 표준: v1.4 (2026-12-12) https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e
 
@@ -12,10 +12,28 @@
 
 - M1.1~M1.4: **완료** — 단계마다 GPT 독립 검수 적합(30·47·71·89개 재실행, Notion 미션 카드 기록)
 - M1 기능 마감: **완료** — GPT 재검수 적합(Python 3.12.16에서 90/90 재실행, D-21 보완 적합), Owner main 병합 완료
-- Phase: **M2 — 학습자료 작성·GPT 독립 검토·검토 사항 보완 완료, Owner 승인·main 병합 대기**
+- M2 학습자료: **완료** — GPT 검토 5건 보완 후 재검토 적합(Notion 미션 카드 기록), Owner main 병합 완료
+- Phase: **M3 — 동료평가 시연자료 작성 완료, Owner 검토 대기**
 - 학습 완료: **미진행** — 학습자 본인의 실습과 학습 목표 설명(G-01~G-05)은 아직 없다
+- 동료평가: **미진행** — 시연자료만 준비됨. 공식 평가항목은 미확인
 - START_GATE: **PASS** (2026-12-22) — [START.md](START.md#start_gate-pass-2026-12-22)
 - FEATURE_GATE: **PARTIAL** — 필수 36개 중 35개 PASS, R-CON-01만 Python 3.10 실제 실행 미검증. main 병합과 별개로 이 상태를 유지한다. 근거는 아래 [FEATURE_GATE](#feature_gate-판정-근거-2026-12-22)
+
+## M3 동료평가 시연자료 (2026-12-23, 기준 `main@1455f97`)
+
+- 범위: [docs/peer-review.md](../peer-review.md) 작성, README·START·증거 색인·이 문서 갱신. 소스·시험 변경 없음
+- 제외(미착수): 미션 스토리, 보너스 과제
+- 담당: Claude Opus 5.6(실제 세션 모델, 지정은 Opus 5.5 High). Codex worker 미사용. 이 자료의 독립 검토는 아직 없다
+- 구성: STEP 0~9(시연 명령 → 예상 결과 → 관찰 내용 → 핵심 원리), 필수 요구사항 36개 연결표, 코드 위치, 예상 질문 15개, 3회 반복 방법과 기록표
+- 다중 부모·동률 최단 경로·`No path`는 CLI와 구분해 내부 테스트로 시연
+- **공식 평가항목 미확인**: Owner 제공 원문에 별도 평가항목이 없어 필수 요구사항과 학습 목표를 기준으로 작성
+
+| 검증 (Windows, Python 3.14.6) | 결과 |
+| --- | --- |
+| `python -m unittest discover -s tests` | 작성 전·후 각각 **Ran 90 — OK** |
+| CLI 시연 절차 3회 반복(매회 종료·재실행) | 명령 105개, 불일치 0. [실행 기록](../evidence/m3-windows-peer-review-cli.txt) |
+| STEP 8 내부 테스트 명령 2개 | 5/5, 8/8 PASS |
+| 코드 위치 20개, 요구사항 ID 36개, 문서 링크 | 모두 일치 |
 
 ## M2 학습자료 (2026-12-23, 기준 `main@bddc64b`)
 
@@ -48,7 +66,7 @@ GPT 독립 검토(Notion 미션 카드 기록): Python 3.12.16에서 90/90, 실�
 | 복잡도의 조건 | 해시맵 평균 가정, 고정 길이 hash, 이름·검색어 길이, 낮은 hash 점유율, 출력 제외 명시 | 학습 0.4, 1.6, 2.5, 3.5, 4.5, 5.7, 6.4, 7.4 |
 | 고정 폭과 사전순 | "같을 때만 옳다"는 **틀린 설명을 정정**. 고정 폭은 충분조건이며 필요조건이 아님 | 학습 5.3, 실습 10 |
 
-보완 후 재검증(Windows, Python 3.14.6): 시험 **Ran 90 — OK**, 실습 명령 49개 불일치 0, `>>>` 예시 26개와 소스 인용 17개 일치, 깨진 링크 0, 두 가이드의 제목 구성과 실습 입력이 `f597766`과 같음. 새로 적은 사실은 Git 2.54.0에서 두 형식의 hash 길이(40·64자리)를, 무작위 경로 30만 쌍에서 고정 폭·가변 폭 16진수의 순서 일치를 확인했다. 이 보완에 대한 독립 검토는 아직 없다.
+보완 후 재검증(Windows, Python 3.14.6): 시험 **Ran 90 — OK**, 실습 명령 49개 불일치 0, `>>>` 예시 26개와 소스 인용 17개 일치, 깨진 링크 0, 두 가이드의 제목 구성과 실습 입력이 `f597766`과 같음. 새로 적은 사실은 Git 2.54.0에서 두 형식의 hash 길이(40·64자리)를, 무작위 경로 30만 쌍에서 고정 폭·가변 폭 16진수의 순서 일치를 확인했다. 이후 GPT 재검토에서 5건 모두 보완 적합으로 확인됐다(Notion 미션 카드 기록).
 
 ## 기능 마감 보완 (2026-12-22, 기준 `e83dce7`)
 
@@ -372,14 +390,14 @@ TOKEN_WASTE_OBSERVED: Codex가 착수 시 M0 상태로 남은 RESUME과 개정�
 
 ## 다음 담당 / 다음 작업
 
-1. **Owner**: M2 보완 확인, `docs/b52-learning-materials` push와 main 병합
-2. **학습자**: [직접 실습 가이드](../hands-on-guide.md) 실습 후 11절 기록표와 [학습 목표 점검표](../learning-guide.md#학습-목표-점검) 작성
-3. 교육장 Mac에서 시험 90개·실습 확인, Python 3.10 실제 실행(T-CON-06)
-4. 동료평가 자료, 스토리·개념지도, 보너스는 각각 별도 지시 후 착수
+1. **Owner**: M3 시연자료 검토, `docs/b52-peer-review` push와 main 병합
+2. **학습자**: [직접 실습 가이드](../hands-on-guide.md) 실습 후 11절 기록표와 [학습 목표 점검표](../learning-guide.md#학습-목표-점검) 작성. 이후 [시연 가이드](../peer-review.md)로 연습하고 실제 동료평가 결과를 기록
+3. 공식 평가항목 확인, 교육장 Mac에서 시험 90개·실습·시연 확인, Python 3.10 실제 실행(T-CON-06)
+4. 스토리·개념지도, 보너스는 각각 별도 지시 후 착수
 
 ## Pending Owner decision
 
-- M2 자료 승인과 push·병합
+- M3 자료 승인과 push·병합
 - Python 3.10 실행 방법(3.10이 있는 PC에서 실행 또는 실행 허용), 또는 미검증 상태 수용
 - Claude 모델: 지정 Opus 5.5 High와 실제 Opus 5.6의 차이
 - M1에서 쓴 worker pane `b52-m13` 유지 또는 종료
@@ -393,4 +411,4 @@ python3.12 --version                        # 3.10 이상
 python3.12 -m unittest discover -s tests -v # 기능 마감 기준 90 tests OK (Windows는 python)
 ```
 
-기본 브랜치 `main`에 필수 기능 전체가 있다. M2 학습자료는 `docs/b52-learning-materials`를 push·병합한 뒤 원격에서 받을 수 있다.
+기본 브랜치 `main`에 필수 기능 전체와 M2 학습자료가 있다. M3 시연자료는 `docs/b52-peer-review`를 push·병합한 뒤 원격에서 받을 수 있다.
