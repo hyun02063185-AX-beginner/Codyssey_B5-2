@@ -10,13 +10,24 @@
 
 | 항목 | 상태 |
 | --- | --- |
-| 단계 | **M3 동료평가 시연자료 작성 완료, Owner 검토 대기**. M1 필수 기능과 M2 학습자료는 main 병합 완료(`1455f97`) |
+| 단계 | **AI 평가 제출 준비 점검**. M1 필수 기능, M2 학습자료, M3 시연자료는 모두 main 병합 완료(PR #1~#3, `399e6b8`) |
 | 필수 기능 | 모두 구현. 시험 90개 통과(Windows 3.14, Linux 3.13·3.14) |
 | FEATURE_GATE | **PARTIAL** — 필수 36개 중 35개 PASS, Python 3.10 실제 실행만 미검증 |
-| 학습·평가 | 자료 작성 완료, **학습자 본인의 실습과 실제 동료평가는 미진행** |
+| 학습·평가 | 자료 작성 완료, **학습자 본인의 실습, AI 평가, 실제 동료평가는 미진행** |
 | 기타 미검증 | 공식 플랫폼 원문 직접 대조, 공식 평가항목 |
 | 보너스 과제 | 미구현, 범위 외 (별도 승인) |
 | 상세 기록 | [RESUME.md](docs/mission/RESUME.md) |
+
+## 목적별 바로 가기
+
+| 하려는 일 | 문서 |
+| --- | --- |
+| 바로 실행하기 | 아래 [실행](#실행), [명령](#명령) |
+| 요구사항이 어디에 구현·시험됐는지 확인하기 | [요구사항별 구현·시험 위치](docs/mission/REQUIREMENTS.md#3-요구사항별-구현시험-위치) |
+| 원리 배우기 | [학습 가이드](docs/learning-guide.md) |
+| 직접 실습하기 | [실습 가이드](docs/hands-on-guide.md) |
+| 동료평가 시연하기 | [시연 가이드](docs/peer-review.md) |
+| 실제 실행 결과 보기 | [실행 증거 색인](docs/mission/evidence.md) |
 
 ## 실행
 
@@ -78,13 +89,15 @@ Found 1 commit:
 
 ## 직접 구현한 알고리즘
 
-| 기능 | 방법 | 시간복잡도 |
-| --- | --- | --- |
-| `LOG` | Kahn 위상 정렬 | O(V + E) |
-| `LOG --sort-by` | 안정 병합 정렬(비교 기준 교체 가능) | O(n log n) |
-| `PATH` | 무방향 BFS와 사전순 이웃 선택 | O(V + E) |
-| `ANCESTORS` | 부모 방향 BFS | O(V + E) |
-| `SEARCH` | 역색인(keyword, author) | 색인에서 찾은 목록 길이에 비례 |
+| 기능 | 방법 | 시간복잡도 | 코드 |
+| --- | --- | --- | --- |
+| `LOG` | Kahn 위상 정렬 | O(V + E) | [dag.py](minigit/algorithms/dag.py) |
+| `LOG --sort-by` | 안정 병합 정렬(비교 기준 교체 가능) | 정렬 단계는 평균·최악 모두 O(n log n) | [sorting.py](minigit/algorithms/sorting.py) |
+| `PATH` | 무방향 BFS와 사전순 이웃 선택 | O(V + E) | [path.py](minigit/algorithms/path.py) |
+| `ANCESTORS` | 부모 방향 BFS | O(V + E) | [ancestors.py](minigit/algorithms/ancestors.py) |
+| `SEARCH` | 역색인(keyword, author) | 색인에서 찾은 목록 길이에 비례 | [index.py](minigit/index.py) |
+
+V는 커밋 수, E는 부모 연결 수, n은 정렬할 커밋 수이다. 해시맵 조회는 평균 O(1)로 본다. 원리와 자세한 조건은 [학습 가이드](docs/learning-guide.md)에서 설명한다.
 
 `sorted()`·`list.sort()` 등 표준 정렬 API와 그래프 전용 라이브러리는 사용하지 않는다.
 
@@ -99,7 +112,7 @@ Found 1 commit:
 | [AGENTS.md](AGENTS.md) | 에이전트 작업 진입 규칙 |
 | [docs/mission/START.md](docs/mission/START.md) | 미션 시작 정보·제약·START_GATE |
 | [docs/mission/RESUME.md](docs/mission/RESUME.md) | 최근 상태·다음 작업(환경 독립 재개) |
-| [docs/mission/REQUIREMENTS.md](docs/mission/REQUIREMENTS.md) | 필수/보너스 요구사항 대응표 |
+| [docs/mission/REQUIREMENTS.md](docs/mission/REQUIREMENTS.md) | 필수/보너스 요구사항 대응표, 구현·시험 위치, 학습 목표 연결 |
 | [docs/design/DESIGN.md](docs/design/DESIGN.md) | 데이터 모델·모듈 구조·알고리즘·설계 결정 |
 | [docs/design/TEST_PLAN.md](docs/design/TEST_PLAN.md) | 요구사항별 테스트 계획 |
 

@@ -169,14 +169,14 @@ class InvertedIndex:
 - keyword 인덱스: `tokenize(message)`의 각 토큰 → hash. [공식] 최소 기준 그대로(split + lower). 구두점 제거는 하지 않는다(D-12).
 - author 인덱스: 정규화한 작성자 키 → hash (D-13).
 - 검색 비용: 키 조회 O(1) + 결과 크기 k에 비례 → O(k). 전체 순회는 O(V × 메시지 길이). 커밋 저장소를 순회하지 않는다(T-IDX-05에서 순회 시 예외를 내는 저장소로 검증).
-- [설계] D-12 복수 단어 `SEARCH "add login"`: 질의를 같은 `tokenize`로 나눈 뒤 **모든 토큰을 포함한 커밋(AND, posting 교집합)**. 가장 짧은 posting을 기준으로 나머지 posting의 `set`과 대조한다. 비용 O(Σ posting 길이). 구(phrase)·부분 문자열 검색은 지원하지 않는다(`log`는 `login`과 일치하지 않음). 부분 문자열 검색은 역색인으로 후보를 줄일 수 없어 R-IDX-01과 충돌한다.
+- [설계] D-12 복수 단어 `SEARCH "add login"`: 질의를 같은 `tokenize`로 나눈 뒤 **모든 토큰을 포함한 커밋(AND, posting 교집합)**. 가장 짧은 posting을 기준으로 나머지 posting의 `set`과 대조한다. 비용 O(Σ posting 길이). 구(phrase)·부분 문자열 검색은 지원하지 않는다(`log`는 `login`과 일치하지 않음). 부분 문자열 검색은 현재의 **토큰 단위 색인**만으로는 후보를 바로 찾을 수 없다. 지원하려면 n-gram처럼 다른 색인이 필요하다.
 
 ### 3.5 직접 구현 정렬 — `sorting.merge_sort()` — R-SORT-01~02, R-CMD-06~07, G-04
 
 ```python
-def merge_sort(items: Sequence[T], *, key: Callable[[T], Any] = identity,
+def merge_sort(items: Sequence[T], *, key: Callable[[T], Any] | None = None,
                reverse: bool = False) -> list[T]:
-    """안정 병합 정렬. 원본을 바꾸지 않고 새 목록을 반환한다."""
+    """안정 병합 정렬. 원본을 바꾸지 않고 새 목록을 반환한다. key가 None이면 항목 자체를 비교한다."""
 ```
 
 - 선택 이유: 평균·최악 모두 O(n log n), **안정 정렬**(같은 키의 원래 순서 보존), 추가 공간 O(n). 안정성을 이용해 동률 규칙을 단순하게 만든다.

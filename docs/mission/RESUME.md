@@ -1,10 +1,10 @@
 # RESUME — B5-2 Mini Git
 
-- Updated: 2026-12-23
-- Repo / Branch: https://github.com/hyun02063185-AX-beginner/Codyssey_B5-2 · `docs/b52-peer-review`
-- Base: `main@1455f97` (= `origin/main`, 2026-12-23 fetch로 확인). Owner가 M1(PR #1)과 M2(PR #2)를 병합했고, 병합 전 `f24ad22`와 파일 차이가 없다
-- 브랜치 커밋: M3 문서 커밋(`git log 1455f97..`로 확인)
-- Remote: `docs/b52-peer-review`는 작성 시점에 push 전이며 Owner가 push한다(`git status -sb`로 확인)
+- Updated: 2026-12-25
+- Repo / Branch: https://github.com/hyun02063185-AX-beginner/Codyssey_B5-2 · `docs/b52-ai-preflight`
+- Base: `main@399e6b8` (= `origin/main`, 2026-12-25 fetch로 확인). Owner가 M1(PR #1), M2(PR #2), M3(PR #3)을 모두 병합했다
+- 브랜치 커밋: AI 평가 사전점검 문서 커밋(`git log 399e6b8..`로 확인)
+- Remote: `docs/b52-ai-preflight`는 작성 시점에 push 전이며 Owner가 push한다(`git status -sb`로 확인)
 - Notion 미션 카드: https://app.notion.com/p/3d462d4e0380816eb1cec9a4338c6e49
 - 운영 표준: v1.4 (2026-12-12) https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e
 
@@ -13,11 +13,48 @@
 - M1.1~M1.4: **완료** — 단계마다 GPT 독립 검수 적합(30·47·71·89개 재실행, Notion 미션 카드 기록)
 - M1 기능 마감: **완료** — GPT 재검수 적합(Python 3.12.16에서 90/90 재실행, D-21 보완 적합), Owner main 병합 완료
 - M2 학습자료: **완료** — GPT 검토 5건 보완 후 재검토 적합(Notion 미션 카드 기록), Owner main 병합 완료
-- Phase: **M3 — 동료평가 시연자료 작성 완료, Owner 검토 대기**
+- M3 동료평가 시연자료: **완료** — GPT 독립 검토 적합(Notion 미션 카드 기록), Owner main 병합 완료
+- Phase: **1차 AI 평가 사전점검 완료, Owner 검토 대기**
+- AI_PREFLIGHT: **READY** (2026-12-25) — 제출 준비 상태의 판정이며 평가 결과가 아니다. 근거와 조건은 아래 [사전점검](#1차-ai-평가-사전점검-2026-12-25-기준-main399e6b8)
+- AI 평가: **미진행** — 평가 기회 3회를 사용하지 않았다
 - 학습 완료: **미진행** — 학습자 본인의 실습과 학습 목표 설명(G-01~G-05)은 아직 없다
 - 동료평가: **미진행** — 시연자료만 준비됨. 공식 평가항목은 미확인
 - START_GATE: **PASS** (2026-12-22) — [START.md](START.md#start_gate-pass-2026-12-22)
 - FEATURE_GATE: **PARTIAL** — 필수 36개 중 35개 PASS, R-CON-01만 Python 3.10 실제 실행 미검증. main 병합과 별개로 이 상태를 유지한다. 근거는 아래 [FEATURE_GATE](#feature_gate-판정-근거-2026-12-22)
+
+## 1차 AI 평가 사전점검 (2026-12-25, 기준 `main@399e6b8`)
+
+- 범위: 필수 요구사항 36개와 학습 목표 5개의 근거 대조, 문서 정비, 회귀 확인. 소스·시험 변경 없음
+- 담당: Claude Opus 5.6 단독. 이 점검의 독립 검토는 아직 없다
+- 제외(미착수): 실제 AI 평가, 미션 스토리, 보너스 과제
+
+**판정 READY의 뜻**: 제출물(`main.py`, README)과 근거 문서에서 제출을 막는 결함을 찾지 못했다. 공식 평가항목을 확인하지 못했으므로 평가 결과는 예상하지 않는다. FEATURE_GATE는 PARTIAL 그대로이다.
+
+- 제출 전 조건: 이 브랜치의 push와 main 병합
+- 남은 미검증: Python 3.10 실제 실행(R-CON-01), 공식 플랫폼 원문 직접 대조, 공식 평가항목, 교육장 Mac 실행
+
+| 대조 | 결과 |
+| --- | --- |
+| 필수 36개 | 근거 확인 35, 실제 3.10 실행 미검증 1(R-CON-01). R-CON-06은 자동 시험 없이 소스 검토로 확인 |
+| 학습 목표 5개 | 학습 가이드 2~6강, 시연 STEP 2~6, 예상 질문 Q1~Q8에 모두 연결. 학습자 본인의 설명은 미작성 |
+| 찾기 어려웠던 근거 | 요구사항에서 코드와 시험 메서드로 바로 가는 표가 없었음 → [REQUIREMENTS.md §3](REQUIREMENTS.md#3-요구사항별-구현시험-위치) 추가 |
+
+| 문서 수정 | 내용 |
+| --- | --- |
+| README·START·RESUME | M3 병합 전 문구 정정, 목적별 바로 가기, 알고리즘 표에 코드 링크와 기호 설명 추가 |
+| peer-review STEP 9 | 이전 회차 hash가 반드시 오류를 낸다는 단정 표현 수정 |
+| REQUIREMENTS | 36개 구현·시험 위치 표, 학습 목표와 자료 연결 추가 |
+| DESIGN §3.4·§3.5 | 부분 문자열 검색 설명을 토큰 단위 색인 범위로 한정(M0 GPT 권고 미반영분), `merge_sort` 기본값을 실제 코드와 일치 |
+
+| 검증 (Windows, Python 3.14.6) | 결과 |
+| --- | --- |
+| `python -m unittest discover -s tests` | 수정 전·후 각각 **Ran 90 — OK** |
+| 문서의 CLI 예시를 실제 `python main.py`로 재생 | 시연 35개, 실습 49개, README 7개 명령에서 불일치 0 |
+| 참고 시나리오와 오류 입력 | 정상 동작, 종료 코드 0 |
+| 시연 STEP 8의 명령 2개 | 5/5, 8/8 PASS |
+| 문서 링크와 코드 위치, `>>>` 예시 26개 | 이상 0 |
+
+기능 보완이 꼭 필요한 항목은 찾지 못했다. 평가에서 질문받을 수 있는 설계 선택은 단어 전체가 같아야 하는 검색(D-12), 부모 우선을 보장하지 않는 `--sort-by=author`(D-08), CLI로 재현되지 않는 `No path`(D-09)이다.
 
 ## M3 동료평가 시연자료 (2026-12-23, 기준 `main@1455f97`)
 
@@ -390,14 +427,15 @@ TOKEN_WASTE_OBSERVED: Codex가 착수 시 M0 상태로 남은 RESUME과 개정�
 
 ## 다음 담당 / 다음 작업
 
-1. **Owner**: M3 시연자료 검토, `docs/b52-peer-review` push와 main 병합
+1. **Owner**: 사전점검 결과 검토, `docs/b52-ai-preflight` push와 main 병합, 이후 1차 AI 평가 실행 여부 결정
 2. **학습자**: [직접 실습 가이드](../hands-on-guide.md) 실습 후 11절 기록표와 [학습 목표 점검표](../learning-guide.md#학습-목표-점검) 작성. 이후 [시연 가이드](../peer-review.md)로 연습하고 실제 동료평가 결과를 기록
 3. 공식 평가항목 확인, 교육장 Mac에서 시험 90개·실습·시연 확인, Python 3.10 실제 실행(T-CON-06)
 4. 스토리·개념지도, 보너스는 각각 별도 지시 후 착수
 
 ## Pending Owner decision
 
-- M3 자료 승인과 push·병합
+- 사전점검 결과 승인과 push·병합
+- 1차 AI 평가 실행 시점(기회 3회)
 - Python 3.10 실행 방법(3.10이 있는 PC에서 실행 또는 실행 허용), 또는 미검증 상태 수용
 - Claude 모델: 지정 Opus 5.5 High와 실제 Opus 5.6의 차이
 - M1에서 쓴 worker pane `b52-m13` 유지 또는 종료
@@ -411,4 +449,4 @@ python3.12 --version                        # 3.10 이상
 python3.12 -m unittest discover -s tests -v # 기능 마감 기준 90 tests OK (Windows는 python)
 ```
 
-기본 브랜치 `main`에 필수 기능 전체와 M2 학습자료가 있다. M3 시연자료는 `docs/b52-peer-review`를 push·병합한 뒤 원격에서 받을 수 있다.
+기본 브랜치 `main`에 필수 기능 전체와 M2 학습자료, M3 시연자료가 있다. 사전점검 문서 수정은 `docs/b52-ai-preflight`를 push·병합한 뒤 원격에서 받을 수 있다.
