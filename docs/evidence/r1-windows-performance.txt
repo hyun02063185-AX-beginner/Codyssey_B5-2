@@ -1,0 +1,120 @@
+B5-2 R1 성능 측정 기록
+실행: 2026-12-25 · Windows 11 Pro · Python 3.14.6 · 소스 main@0de4df3(변경 없음)
+실행자: AI 에이전트(Claude). 저장소 밖에서 아래 스크립트를 한 번 실행했다.
+조건: main 한 줄 이력, 작성자 10명, 메시지 3단어. 'update'는 모든 커밋, 'module7'은 1/100, 'item5'는 1개에 있다.
+      시간은 5회의 중앙값이다(COMMIT은 1회). 메모리는 tracemalloc으로 시간과 따로 쟀다.
+      터미널 표시 시간은 재지 않았다. 한 대의 결과이므로 다른 환경의 값이나 복잡도의 증명으로 쓰지 않는다.
+주의: 마지막 '이론 계산'은 측정값이 아니라 식으로 계산한 값이다.
+
+=== 출력 ===
+Python 3.14.6 Windows 11
+단위 ms(중앙값 5회)                          1,000      10,000     100,000
+COMMIT n개 전체                          16.709     131.294    1407.928
+COMMIT 1개 평균(us)                      16.709      13.129      14.079
+부모 매핑 생성 _parents                      0.082       0.905      28.222
+위상 정렬 함수                               1.215      11.502     215.793
+LOG 전체(출력 제외)                          1.297      11.728     255.836
+병합 정렬만(date)                           1.983      22.649     316.954
+병합 정렬만(author)                         2.997      37.561     622.499
+PATH 이웃한 두 커밋(끝)                       0.945      11.864     225.049
+PATH 같은 커밋                             0.490       6.262     125.896
+PATH 첫~마지막                             1.346      16.224     350.865
+ANCESTORS 첫 커밋(결과 0)                   0.135       2.069      39.644
+ANCESTORS 마지막 커밋(n-1)                  0.422       6.383      90.321
+SEARCH item5 (1건)                      0.003       0.002       0.002
+SEARCH module7 (n/100건)                0.006       0.029       0.300
+SEARCH update (n건)                     0.426       3.920      51.910
+SEARCH update item5 (1건)               0.038       0.682      10.305
+LOG 문자열 만들기                            1.914      21.741     164.291
+LOG 줄 출력(메모리 버퍼)                       0.605       5.775      47.828
+
+메모리(tracemalloc, MB)
+n=  1,000 전체 0.65 | keyword 항목 3,000, 서로 다른 단어 1,101, dict+목록 0.11 | author 0.01 | 최대 추가: LOG 0.18, LOG date 0.17, PATH 0.32, 출력 줄 목록 0.11
+n= 10,000 전체 6.41 | keyword 항목 30,000, 서로 다른 단어 10,101, dict+목록 1.01 | author 0.08 | 최대 추가: LOG 1.58, LOG date 1.58, PATH 3.18, 출력 줄 목록 1.08
+n=100,000 전체 66.54 | keyword 항목 300,000, 서로 다른 단어 100,101, dict+목록 11.85 | author 0.80 | 최대 추가: LOG 21.14, LOG date 21.13, PATH 37.85, 출력 줄 목록 10.73
+
+이론 계산
+n=1,000 log2=10.0 층=10 nlog2n=9,966 점유율=0.000373% 충돌쌍기대=0.0019 1회이상=0.1859% 폭10자리쌍=4.54e-07
+n=10,000 log2=13.3 층=14 nlog2n=132,877 점유율=0.003725% 충돌쌍기대=0.1862 1회이상=16.9931% 폭10자리쌍=4.55e-05
+n=100,000 log2=16.6 층=17 nlog2n=1,660,964 점유율=0.037253% 충돌쌍기대=18.6263 1회이상=100.0000% 폭10자리쌍=4.55e-03
+점유율 0.5: 선형 탐사 기대 탐사 2.5회, 발급 134,217,728개
+점유율 0.9: 선형 탐사 기대 탐사 50.5회, 발급 241,591,910개
+
+=== 개선안 시제품 대조(측정 아님, 저장소에 구현하지 않음) ===
+무작위 그래프 3,000개(노드 2~30, 절반은 트리)에서 현재 구현의 결과와 비교했다. 불일치 0.
+PATH 조기 종료 30,000쌍 / 깊이를 이용한 트리 경로 15,000쌍 / ANCESTORS 부분 탐색 30,000회 / 작성자별 묶음 정렬 3,000회
+새 커밋 1개를 추가했을 때 위상 순서의 맨 뒤가 아닌 곳에 들어간 경우: 3,000개 중 2,092개
+
+=== 측정 스크립트(저장소 루트에서 실행) ===
+import gc, io, math, platform, sys, time, tracemalloc
+sys.path.insert(0, ".")
+from minigit.repository import Session
+from minigit.algorithms.dag import topological_order
+from minigit.algorithms.path import shortest_path
+from minigit.algorithms.ancestors import ancestors
+from minigit.algorithms.sorting import merge_sort
+from minigit.cli import _format_log
+
+def build(n):
+    """main 한 줄 이력. 작성자 10명, 'update'는 모든 메시지, 'module7'은 1/100에 들어간다."""
+    s = Session(); s.init("user0"); r = s.repository; hs = []
+    for i in range(n):
+        r.set_user(f"user{i % 10}")
+        hs.append(r.commit(f"Update module{i % 100} item{i}").hash)
+    return r, hs
+
+def med(f, k=5):
+    ts = []
+    for _ in range(k):
+        t = time.perf_counter(); f(); ts.append(time.perf_counter() - t)
+    return merge_sort(ts)[k // 2] * 1000
+
+def emit(lines):
+    out = io.StringIO()
+    for l in lines: print(l, file=out)
+
+print("Python", platform.python_version(), platform.system(), platform.release())
+cols = {}
+for n in (1_000, 10_000, 100_000):
+    gc.collect(); t = time.perf_counter(); r, h = build(n); b = (time.perf_counter() - t) * 1000
+    p = r._parents(); logc = r.log(); lines = _format_log(logc, True)
+    cols[n] = {
+        "COMMIT n개 전체": b, "COMMIT 1개 평균(us)": b / n * 1000,
+        "부모 매핑 생성 _parents": med(r._parents),
+        "위상 정렬 함수": med(lambda: topological_order(p)),
+        "LOG 전체(출력 제외)": med(r.log),
+        "병합 정렬만(date)": med(lambda: merge_sort(logc, key=lambda c: c.timestamp)),
+        "병합 정렬만(author)": med(lambda: merge_sort(logc, key=lambda c: (c.author.casefold(), c.author))),
+        "PATH 이웃한 두 커밋(끝)": med(lambda: r.path(h[-1], h[-2])),
+        "PATH 같은 커밋": med(lambda: r.path(h[0], h[0])),
+        "PATH 첫~마지막": med(lambda: r.path(h[0], h[-1])),
+        "ANCESTORS 첫 커밋(결과 0)": med(lambda: r.ancestors(h[0])),
+        "ANCESTORS 마지막 커밋(n-1)": med(lambda: r.ancestors(h[-1])),
+        "SEARCH item5 (1건)": med(lambda: r.search_keyword("item5")),
+        "SEARCH module7 (n/100건)": med(lambda: r.search_keyword("module7")),
+        "SEARCH update (n건)": med(lambda: r.search_keyword("update")),
+        "SEARCH update item5 (1건)": med(lambda: r.search_keyword("update item5")),
+        "LOG 문자열 만들기": med(lambda: _format_log(logc, True)),
+        "LOG 줄 출력(메모리 버퍼)": med(lambda: emit(lines)),
+    }
+print(f"{'단위 ms(중앙값 5회)':32}" + "".join(f"{n:>12,}" for n in cols))
+for k in cols[1000]: print(f"{k:32}" + "".join(f"{c[k]:12.3f}" for c in cols.values()))
+print("\n메모리(tracemalloc, MB)")
+for n in (1_000, 10_000, 100_000):
+    tracemalloc.start(); r, h = build(n); base, _ = tracemalloc.get_traced_memory()
+    def size(f):
+        a, _ = tracemalloc.get_traced_memory(); x = f(); b, _ = tracemalloc.get_traced_memory(); del x; return (b - a) / 1e6
+    import copy
+    def idx(ix):  # 목록과 dict만 다시 만들어 잰다(문자열은 공유)
+        return size(lambda: {k: v[:] for k, v in ix._postings.items()})
+    def peak(f):
+        tracemalloc.reset_peak(); a, _ = tracemalloc.get_traced_memory(); f(); return (tracemalloc.get_traced_memory()[1] - a) / 1e6
+    e = sum(len(v) for v in r._keyword_index._postings.values())
+    print(f"n={n:>7,} 전체 {base/1e6:.2f} | keyword 항목 {e:,}, 서로 다른 단어 {len(r._keyword_index._postings):,}, dict+목록 {idx(r._keyword_index):.2f} | author {idx(r._author_index):.2f} | 최대 추가: LOG {peak(r.log):.2f}, LOG date {peak(lambda: r.log('date')):.2f}, PATH {peak(lambda: r.path(h[0], h[-1])):.2f}, 출력 줄 목록 {size(lambda: _format_log(r.log(), True)):.2f}")
+    tracemalloc.stop()
+print("\n이론 계산")
+N = 16 ** 7
+for n in (1_000, 10_000, 100_000):
+    ex = n * (n - 1) / 2 / N
+    print(f"n={n:,} log2={math.log2(n):.1f} 층={math.ceil(math.log2(n))} nlog2n={n*math.log2(n):,.0f} 점유율={n/N:.6%} 충돌쌍기대={ex:.4f} 1회이상={1-math.exp(-ex):.4%} 폭10자리쌍={n*(n-1)/2/16**10:.2e}")
+for a in (.5, .9): print(f"점유율 {a}: 선형 탐사 기대 탐사 {(1+1/(1-a)**2)/2:.1f}회, 발급 {N*a:,.0f}개")
