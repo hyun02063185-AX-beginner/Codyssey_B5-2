@@ -1,10 +1,10 @@
 # RESUME — B5-2 Mini Git
 
 - Updated: 2026-12-25
-- Repo / Branch: https://github.com/hyun02063185-AX-beginner/Codyssey_B5-2 · `docs/b52-ai-review-r1`
-- Base: `main@0de4df3` (= `origin/main`, 2026-12-25 fetch로 확인). Owner가 M1~M3(PR #1~#3)과 AI 평가 사전점검(PR #4)을 모두 병합했다
-- 브랜치 커밋: 1차 AI 평가 반영(R1) 문서 커밋(`git log 0de4df3..`로 확인)
-- Remote: `docs/b52-ai-review-r1`은 작성 시점에 push 전이며 Owner가 push한다(`git status -sb`로 확인)
+- Repo / Branch: https://github.com/hyun02063185-AX-beginner/Codyssey_B5-2 · `docs/b52-ai-review-r2`
+- Base: `main@a44151f` (= `origin/main`, 2026-12-25 fetch로 확인). Owner가 M1~M3(PR #1~#3), AI 평가 사전점검(PR #4), 1차 평가 반영 R1(PR #5)을 모두 병합했다
+- 브랜치 커밋: 2차 AI 평가 기록(R2) 문서 커밋(`git log a44151f..`로 확인)
+- Remote: `docs/b52-ai-review-r2`는 작성 시점에 push 전이며 Owner가 push한다(`git status -sb`로 확인)
 - Notion 미션 카드: https://app.notion.com/p/3d462d4e0380816eb1cec9a4338c6e49
 - 운영 표준: v1.4 (2026-12-12) https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e
 
@@ -15,12 +15,21 @@
 - M2 학습자료: **완료** — GPT 검토 5건 보완 후 재검토 적합(Notion 미션 카드 기록), Owner main 병합 완료
 - M3 동료평가 시연자료: **완료** — GPT 독립 검토 적합(Notion 미션 카드 기록), Owner main 병합 완료
 - AI 평가 사전점검: **완료** — GPT 독립 검토 적합(Notion 미션 카드 기록), Owner main 병합 완료. [기록](#1차-ai-평가-사전점검-2026-12-25-기준-main399e6b8)
-- Phase: **1차 AI 평가 반영(R1) 완료, Owner 검토 대기**
-- AI 사전평가: **1차 17/18(94%)**, FAIL #17(규모 증가 병목·개선 전략). 문서로 보완했으며 **재평가 전**이다. 남은 기회 2회. [평가 기록](ai-review-r1.md)
+- 1차 AI 평가 반영(R1): **완료** — GPT 독립 검토 적합(Notion 미션 카드 기록), Owner main 병합 완료
+- AI 사전평가: **2차 18/18(100%)**, 전 항목 PASS([2차 기록](ai-review-r2.md)). 1차는 17/18(94%), FAIL #17([1차 기록](ai-review-r1.md)). 남은 기회 1회이며 3차는 진행하지 않는다
+- Phase: **2차 평가 기록(R2) 작성 완료, Owner 검토 대기**. 다음은 학습자 실습·동료평가와 M4 스토리 기획(별도 지시)
 - 학습 완료: **미진행** — 학습자 본인의 실습과 학습 목표 설명(G-01~G-05)은 아직 없다
 - 동료평가: **미진행** — 시연자료만 준비됨. 공식 평가항목은 미확인
 - START_GATE: **PASS** (2026-12-22) — [START.md](START.md#start_gate-pass-2026-12-22)
 - FEATURE_GATE: **PARTIAL** — 필수 36개 중 35개 PASS, R-CON-01만 Python 3.10 실제 실행 미검증. main 병합과 별개로 이 상태를 유지한다. 근거는 아래 [FEATURE_GATE](#feature_gate-판정-근거-2026-12-22)
+
+## 2차 AI 평가 기록 R2 (2026-12-25, 기준 `main@a44151f`)
+
+- 범위: [ai-review-r2.md](ai-review-r2.md) 작성(18개 항목 결과, 스토리에 활용할 권고), README·START·증거 색인·이 문서의 상태 갱신. 1차 기록은 변경하지 않음
+- 담당: Claude Opus 5.6 단독. 결과의 출처는 Owner가 전달하고 Notion 미션 카드에 정리된 요약이다
+- 제외(미착수): 소스 수정, 권고의 추가 반영, 보너스 과제, 스토리 제작, 3차 평가
+- 유지: FEATURE_GATE PARTIAL, Python 3.10 실제 실행·교육장 Mac 최종 실행·공식 플랫폼 원문 직접 대조 미검증, 학습자 실습·동료평가 미진행
+- 검증(Windows, Python 3.14.6): `python -m unittest discover -s tests` **Ran 90 — OK**, 문서 링크와 코드 위치 이상 0, `git diff --check` 이상 없음
 
 ## 1차 AI 평가 반영 R1 (2026-12-25, 기준 `main@0de4df3`)
 
@@ -451,16 +460,15 @@ TOKEN_WASTE_OBSERVED: Codex가 착수 시 M0 상태로 남은 RESUME과 개정�
 
 ## 다음 담당 / 다음 작업
 
-1. **Owner**: R1 보완 검토, `docs/b52-ai-review-r1` push와 main 병합, 이후 2차 AI 사전평가 실행 여부 결정
+1. **Owner**: R2 기록 검토, `docs/b52-ai-review-r2` push와 main 병합
 2. **학습자**: [직접 실습 가이드](../hands-on-guide.md) 실습 후 11절 기록표와 [학습 목표 점검표](../learning-guide.md#학습-목표-점검) 작성. 이후 [시연 가이드](../peer-review.md)로 연습하고 실제 동료평가 결과를 기록
 3. 공식 평가항목 확인, 교육장 Mac에서 시험 90개·실습·시연 확인, Python 3.10 실제 실행(T-CON-06)
-4. 스토리·개념지도, 보너스는 각각 별도 지시 후 착수
+4. 스토리·개념지도, 보너스는 각각 별도 지시 후 착수. 스토리 기획 때 [평가 권고 정리](ai-review-r2.md#미션-스토리에-활용할-권고)를 참고
 
 ## Pending Owner decision
 
-- R1 보완 승인과 push·병합
-- 2차 AI 사전평가 실행 시점(남은 기회 2회)
-- PASS 권고 중 일부만 있는 5개(#2·8·11·13·18)의 추가 반영 여부(선택)
+- R2 기록 승인과 push·병합
+- M4 스토리 기획 착수 시점
 - Python 3.10 실행 방법(3.10이 있는 PC에서 실행 또는 실행 허용), 또는 미검증 상태 수용
 - Claude 모델: 지정 Opus 5.5 High와 실제 Opus 5.6의 차이
 - M1에서 쓴 worker pane `b52-m13` 유지 또는 종료
@@ -474,4 +482,4 @@ python3.12 --version                        # 3.10 이상
 python3.12 -m unittest discover -s tests -v # 기능 마감 기준 90 tests OK (Windows는 python)
 ```
 
-기본 브랜치 `main`에 필수 기능 전체와 M2 학습자료, M3 시연자료가 있다. 1차 AI 평가 반영(R1) 문서는 `docs/b52-ai-review-r1`을 push·병합한 뒤 원격에서 받을 수 있다.
+기본 브랜치 `main`에 필수 기능 전체와 M2 학습자료, M3 시연자료가 있다. 1차 AI 평가 반영(R1) 문서도 있다. 2차 평가 기록(R2)은 `docs/b52-ai-review-r2`를 push·병합한 뒤 원격에서 받을 수 있다.
